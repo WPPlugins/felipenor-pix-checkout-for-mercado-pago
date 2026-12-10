@@ -5,7 +5,7 @@ Tags: pix, mercadopago, payment, store, checkout
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.15.24
+Stable tag: 1.15.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,7 @@ Features:
 * Custom checkout fields, including text, textarea, select, and checkbox fields, saved with each order.
 * A product catalog displayed with shortcodes.
 * Mercado Pago test mode for validating the integration before using production credentials.
+* Optional Dark Mode with a floating visitor toggle, disabled by default and fully configurable from the plugin's Dark Mode screen.
 
 == Installation ==
 
@@ -92,6 +93,15 @@ When a buyer starts a payment or the plugin checks its status, the plugin commun
 The site administrator is responsible for informing customers about this data processing and keeping the site's privacy policy up to date. The Customer Area displays orders linked to the logged-in customer account. Customer account registration must be enabled in WordPress Settings > General > Membership.
 
 == Changelog ==
+
+= 1.15.25 =
+* Fixed Dark Mode activation persistence by storing its settings separately from the plugin's general payment and page settings.
+* Added an explicit confirmation after saving, stating whether Dark Mode is active or inactive.
+* Added an optional Dark Mode feature, disabled by default so existing sites keep their current appearance after updating.
+* Added a Dark Mode administration screen with controls for activation, default mode, visitor preference persistence, desktop and mobile position, sizing, colors, shapes, animations, tooltips, and a live preview.
+* Added a floating Dark Mode toggle that can align above the existing cart button and switches modes without reloading the page.
+* Added support for selecting separate light and dark custom button images through the WordPress Media Library.
+* Added the official plugin icon for the WordPress.org directory.
 
 = 1.15.24 =
 * Replaced the basic privacy-policy template with a complete, structured, and editable privacy page covering customer accounts, orders, delivery data, PIX, Mercado Pago, data use, sharing, retention, and customer rights.

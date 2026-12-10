@@ -3,7 +3,7 @@
  * Plugin Name:       Felipenor PIX Checkout for Mercado Pago
  * Plugin URI:        https://felipenor.github.io/felipenor-pix-checkout-for-mercado-pago/
  * Description:       Receba pagamentos via PIX usando o Mercado Pago de forma simples e ultraleve. Inclui uma lojinha leve (produtos + checkout) sem o peso do WooCommerce. Créditos: Felipenor.
- * Version:           1.15.24
+ * Version:           1.15.25
  * Author:            Felipenor
  * Author URI:        https://linkbio.co/Felipenor
  * License:           GPL-2.0-or-later
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Saída direta não é permitida.
 }
 
-define( 'FELIPIX_VERSION', '1.15.24' );
+define( 'FELIPIX_VERSION', '1.15.25' );
 define( 'FELIPIX_FILE', __FILE__ );
 define( 'FELIPIX_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FELIPIX_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ define( 'FELIPIX_AUTHOR_URI', 'https://linkbio.co/Felipenor' );
 
 require_once FELIPIX_DIR . 'includes/class-felipix-install.php';
 require_once FELIPIX_DIR . 'includes/class-felipix-settings.php';
+require_once FELIPIX_DIR . 'includes/class-felipix-dark-mode.php';
 require_once FELIPIX_DIR . 'includes/class-felipix-fields.php';
 require_once FELIPIX_DIR . 'includes/class-felipix-mercadopago.php';
 require_once FELIPIX_DIR . 'includes/class-felipix-orders.php';
@@ -49,6 +50,7 @@ function felipix_bootstrap() {
 	FELIPIX_Install::maybe_upgrade();
 
 	new FELIPIX_Settings();
+	new FELIPIX_Dark_Mode();
 	new FELIPIX_Product();
 	new FELIPIX_Orders();
 	new FELIPIX_Shortcodes();
