@@ -40,6 +40,7 @@ class FELIPIX_Admin {
 		add_action( 'admin_post_felipix_request_password_assistance', array( $this, 'handle_password_assistance_request' ) );
 		add_action( 'admin_post_nopriv_felipix_request_password_assistance', array( $this, 'handle_password_assistance_request' ) );
 		add_action( 'admin_post_felipix_complete_password_assistance', array( $this, 'handle_password_assistance_completion' ) );
+		add_action( 'admin_post_felipix_delete_completed_password_assistance', array( $this, 'handle_delete_completed_password_assistance' ) );
 	}
 
 	/**
@@ -280,6 +281,35 @@ class FELIPIX_Admin {
 	}
 
 	/**
+	 * Removes a single request only after it has been completed.
+	 *
+	 * @return void
+	 */
+	public function handle_delete_completed_password_assistance() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Você não tem permissão para apagar solicitações.', 'felipenor-pix-checkout-for-mercado-pago' ) );
+		}
+		check_admin_referer( 'felipix_delete_completed_password_assistance' );
+		$request_id = isset( $_POST['request_id'] ) ? sanitize_text_field( wp_unslash( $_POST['request_id'] ) ) : '';
+		$requests   = $this->password_assistance_requests();
+		$deleted    = false;
+
+		foreach ( $requests as $index => $request ) {
+			if ( ! empty( $request['id'] ) && hash_equals( (string) $request['id'], $request_id ) && isset( $request['status'] ) && 'completed' === $request['status'] ) {
+				unset( $requests[ $index ] );
+				$deleted = true;
+				break;
+			}
+		}
+
+		if ( $deleted ) {
+			update_option( self::PASSWORD_ASSISTANCE_OPTION, array_values( $requests ), false );
+		}
+		wp_safe_redirect( add_query_arg( 'felipix_assistance_deleted', $deleted ? '1' : '0', admin_url( 'admin.php?page=felipix-password-assistance' ) ) );
+		exit;
+	}
+
+	/**
 	 * Renderiza a tela administrativa de solicitações de senha.
 	 *
 	 * @return void
@@ -300,6 +330,9 @@ class FELIPIX_Admin {
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This only renders a generic post-redirect notice. ?>
 			<?php if ( isset( $_GET['felipix_assistance_error'] ) ) : ?>
 				<div class="notice notice-error"><p>Não foi possível atualizar a conta. Use um e-mail válido, que ainda não pertença a outro usuário, e uma senha com pelo menos 8 caracteres.</p></div>
+			<?php endif; ?>
+			<?php if ( isset( $_GET['felipix_assistance_deleted'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['felipix_assistance_deleted'] ) ) ) : ?>
+				<div class="notice notice-success is-dismissible"><p>Solicitação concluída apagada com sucesso.</p></div>
 			<?php endif; ?>
 			<?php if ( $message ) : ?>
 				<div class="notice notice-success"><p><strong>Conta atualizada.</strong> Copie a mensagem abaixo e envie ao cliente por um canal seguro.</p></div>
@@ -335,8 +368,14 @@ class FELIPIX_Admin {
 										</form>
 									<?php elseif ( ! $user ) : ?>
 										Conta não encontrada.
-									<?php else : ?>
-										Concluída.
+								<?php else : ?>
+									<strong>Concluída.</strong>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block; margin-left:8px;">
+										<input type="hidden" name="action" value="felipix_delete_completed_password_assistance" />
+										<input type="hidden" name="request_id" value="<?php echo esc_attr( $request['id'] ); ?>" />
+										<?php wp_nonce_field( 'felipix_delete_completed_password_assistance' ); ?>
+										<button type="submit" class="button button-secondary">Apagar solicitação</button>
+									</form>
 									<?php endif; ?>
 								</td>
 							</tr>

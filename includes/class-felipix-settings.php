@@ -69,7 +69,7 @@ class FELIPIX_Settings {
 			'dark_mode_width' => 48,
 			'dark_mode_height' => 48,
 			'dark_mode_icon_size' => 22,
-			'dark_mode_radius' => 999,
+			'dark_mode_radius' => 80,
 			'dark_mode_padding' => 10,
 			'dark_mode_mobile_side' => 'right',
 			'dark_mode_mobile_bottom' => 82,

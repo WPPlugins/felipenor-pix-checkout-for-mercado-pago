@@ -36,6 +36,12 @@ class FELIPIX_Dark_Mode {
 			$legacy = FELIPIX_Settings::all();
 			$saved  = array_intersect_key( $legacy, $defaults );
 		}
+		// Version 1.15.25 used 999 as the default although the form accepts
+		// a maximum of 80. Correct the old value before rendering the form.
+		if ( isset( $saved['dark_mode_radius'] ) && absint( $saved['dark_mode_radius'] ) > 80 ) {
+			$saved['dark_mode_radius'] = 80;
+			update_option( self::OPTION, $saved );
+		}
 
 		return wp_parse_args( $saved, $defaults );
 	}

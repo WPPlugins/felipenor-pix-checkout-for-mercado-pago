@@ -5,7 +5,7 @@ Tags: pix, mercadopago, payment, store, checkout
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.15.25
+Stable tag: 1.15.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,12 @@ When a buyer starts a payment or the plugin checks its status, the plugin commun
 The site administrator is responsible for informing customers about this data processing and keeping the site's privacy policy up to date. The Customer Area displays orders linked to the logged-in customer account. Customer account registration must be enabled in WordPress Settings > General > Membership.
 
 == Changelog ==
+
+= 1.15.26 =
+* Fixed the Dark Mode settings form being blocked by an invalid default border-radius value. The valid default is now 80 and old saved values above the limit are automatically repaired.
+* Fixed Dark Mode activation saving so the floating toggle can be enabled reliably and displayed on the site.
+* Added a secure Delete request button for completed manual password-assistance requests.
+* Bumped the plugin version so WordPress can detect and notify sites about this corrective update.
 
 = 1.15.25 =
 * Fixed Dark Mode activation persistence by storing its settings separately from the plugin's general payment and page settings.

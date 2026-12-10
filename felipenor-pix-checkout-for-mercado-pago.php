@@ -3,7 +3,7 @@
  * Plugin Name:       Felipenor PIX Checkout for Mercado Pago
  * Plugin URI:        https://felipenor.github.io/felipenor-pix-checkout-for-mercado-pago/
  * Description:       Receba pagamentos via PIX usando o Mercado Pago de forma simples e ultraleve. Inclui uma lojinha leve (produtos + checkout) sem o peso do WooCommerce. Créditos: Felipenor.
- * Version:           1.15.25
+ * Version:           1.15.26
  * Author:            Felipenor
  * Author URI:        https://linkbio.co/Felipenor
  * License:           GPL-2.0-or-later
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Saída direta não é permitida.
 }
 
-define( 'FELIPIX_VERSION', '1.15.25' );
+define( 'FELIPIX_VERSION', '1.15.26' );
 define( 'FELIPIX_FILE', __FILE__ );
 define( 'FELIPIX_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FELIPIX_URL', plugin_dir_url( __FILE__ ) );
