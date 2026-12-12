@@ -3,9 +3,9 @@ Contributors: Felipenor
 Author URI: https://linkbio.co/Felipenor
 Tags: pix, mercadopago, payment, store, checkout
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.15.26
+Stable tag: 1.15.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,16 @@ When a buyer starts a payment or the plugin checks its status, the plugin commun
 The site administrator is responsible for informing customers about this data processing and keeping the site's privacy policy up to date. The Customer Area displays orders linked to the logged-in customer account. Customer account registration must be enabled in WordPress Settings > General > Membership.
 
 == Changelog ==
+
+= 1.15.28 =
+* Added drag-and-drop product ordering and an editable numeric Position field to the Products PIX administration list.
+* Updated the storefront to display products according to the saved manual position instead of publication date.
+* Prevented long product descriptions from breaking product-card layouts by trimming and clamping card descriptions.
+* Improved product price input: administrators can now use Brazilian or international formats, including thousands separators (for example, 1.299,90 or 1,299.90).
+
+= 1.15.27 =
+* Updated the WordPress tested-up-to header for WordPress 7.2 compatibility.
+* Improved sanitization documentation and handling for Dark Mode settings, cart data, and customer registration notices to satisfy Plugin Check security validation.
 
 = 1.15.26 =
 * Fixed the Dark Mode settings form being blocked by an invalid default border-radius value. The valid default is now 80 and old saved values above the limit are automatically repaired.

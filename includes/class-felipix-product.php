@@ -87,6 +87,10 @@ class FELIPIX_Product {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_filter( 'manage_' . self::CPT . '_posts_columns', array( $this, 'add_price_column' ) );
 		add_action( 'manage_' . self::CPT . '_posts_custom_column', array( $this, 'render_price_column' ), 10, 2 );
+		add_filter( 'manage_' . self::CPT . '_posts_columns', array( $this, 'add_position_column' ), 20 );
+		add_action( 'manage_' . self::CPT . '_posts_custom_column', array( $this, 'render_position_column' ), 10, 2 );
+		add_action( 'pre_get_posts', array( $this, 'apply_product_order' ) );
+		add_action( 'wp_ajax_felipix_save_product_order', array( $this, 'save_product_order' ) );
 	}
 
 	/**
@@ -108,7 +112,7 @@ class FELIPIX_Product {
 				),
 				'public'       => true,
 				'show_in_menu' => 'felipix-dashboard',
-				'supports'     => array( 'title', 'editor', 'thumbnail' ),
+				'supports'     => array( 'title', 'editor', 'thumbnail', 'page-attributes' ),
 				'menu_icon'    => 'dashicons-cart',
 				'has_archive'  => false,
 				'rewrite'      => array( 'slug' => 'produto' ),
@@ -184,15 +188,15 @@ class FELIPIX_Product {
 		?>
 		<p>
 			<label for="felipix_price"><strong>Valor atual do produto</strong></label><br />
-			<input type="number" step="0.01" min="0" id="felipix_price" name="felipix_price"
-				value="<?php echo esc_attr( $price ); ?>" class="widefat" placeholder="0.00" />
+			<input type="text" inputmode="decimal" id="felipix_price" name="felipix_price"
+				value="<?php echo esc_attr( self::format_price_input( $price ) ); ?>" class="widefat" placeholder="Ex.: 99,90 ou 1.299,90" />
 		</p>
 		<p>
 			<label for="felipix_old_price"><strong>Valor antigo (opcional)</strong></label><br />
-			<input type="number" step="0.01" min="0" id="felipix_old_price" name="felipix_old_price"
-				value="<?php echo esc_attr( $old_price ); ?>" class="widefat" placeholder="Ex.: 99.90" />
+			<input type="text" inputmode="decimal" id="felipix_old_price" name="felipix_old_price"
+				value="<?php echo esc_attr( self::format_price_input( $old_price ) ); ?>" class="widefat" placeholder="Ex.: 99,90 ou 1.299,90" />
 		</p>
-		<p class="description">Informe apenas números. O valor antigo só aparece como promoção se for maior que o valor atual.</p>
+		<p class="description">Aceita vírgula ou ponto decimal e separador de milhar: <code>99,90</code>, <code>99.90</code>, <code>1.299,90</code> ou <code>1,299.90</code>. O valor antigo só aparece como promoção se for maior que o atual.</p>
 		<hr />
 		<p>
 			<label>
@@ -321,11 +325,11 @@ class FELIPIX_Product {
 		}
 
 		// Preço.
-		$price = isset( $_POST['felipix_price'] ) ? max( 0, (float) str_replace( ',', '.', sanitize_text_field( wp_unslash( $_POST['felipix_price'] ) ) ) ) : 0;
+		$price = isset( $_POST['felipix_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['felipix_price'] ) ) ) : 0;
 		update_post_meta( $post_id, self::PRICE_META, number_format( $price, 2, '.', '' ) );
 
 		// Preço anterior: só é salvo para promoções reais (maior que o preço atual).
-		$old_price = isset( $_POST['felipix_old_price'] ) ? max( 0, (float) str_replace( ',', '.', sanitize_text_field( wp_unslash( $_POST['felipix_old_price'] ) ) ) ) : 0;
+		$old_price = isset( $_POST['felipix_old_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['felipix_old_price'] ) ) ) : 0;
 		if ( $old_price > $price ) {
 			update_post_meta( $post_id, self::OLD_PRICE_META, number_format( $old_price, 2, '.', '' ) );
 		} else {
@@ -375,6 +379,28 @@ class FELIPIX_Product {
 		update_post_meta( $post_id, self::TYPE_META, $type );
 	}
 
+	/** Converts Brazilian or international currency notation to a safe float. */
+	private static function parse_price( $value ) {
+		$value = preg_replace( '/[^0-9,.]/', '', (string) $value );
+		if ( '' === $value ) { return 0.0; }
+		$comma = strrpos( $value, ',' );
+		$dot   = strrpos( $value, '.' );
+		if ( false !== $comma && false !== $dot ) {
+			if ( $comma > $dot ) { $value = str_replace( '.', '', $value ); $value = str_replace( ',', '.', $value ); } else { $value = str_replace( ',', '', $value ); }
+		} elseif ( false !== $comma ) {
+			$value = str_replace( '.', '', $value );
+			$value = str_replace( ',', '.', $value );
+		} elseif ( substr_count( $value, '.' ) > 1 ) {
+			$parts = explode( '.', $value ); $decimal = array_pop( $parts ); $value = implode( '', $parts ) . '.' . $decimal;
+		}
+		return max( 0, (float) $value );
+	}
+
+	/** Formats a stored price for the Brazilian editing interface. */
+	private static function format_price_input( $value ) {
+		return '' === (string) $value ? '' : number_format( (float) $value, 2, ',', '.' );
+	}
+
 	/**
 	 * Retorna os IDs das imagens da galeria.
 	 *
@@ -422,7 +448,7 @@ class FELIPIX_Product {
 	public static function get_short_desc( $product_id ) {
 		$desc = (string) get_post_meta( $product_id, self::DESC_META, true );
 		if ( '' !== $desc ) {
-			return $desc;
+		return wp_trim_words( $desc, 28, '…' );
 		}
 		return wp_trim_words( get_the_excerpt( $product_id ), 20 );
 	}
@@ -473,13 +499,20 @@ class FELIPIX_Product {
 	 */
 	public function enqueue_admin_assets( $hook ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || self::CPT !== $screen->post_type || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		if ( ! $screen || self::CPT !== $screen->post_type ) {
 			return;
 		}
 
-		wp_enqueue_media();
-		wp_enqueue_style( 'felipix-admin', FELIPIX_URL . 'assets/css/admin.css', array(), FELIPIX_VERSION );
-		wp_enqueue_script( 'felipix-admin', FELIPIX_URL . 'assets/js/admin.js', array( 'jquery' ), FELIPIX_VERSION, true );
+		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			wp_enqueue_media();
+			wp_enqueue_style( 'felipix-admin', FELIPIX_URL . 'assets/css/admin.css', array(), FELIPIX_VERSION );
+			wp_enqueue_script( 'felipix-admin', FELIPIX_URL . 'assets/js/admin.js', array( 'jquery' ), FELIPIX_VERSION, true );
+		}
+		if ( 'edit.php' === $hook ) {
+			wp_enqueue_style( 'felipix-product-order', FELIPIX_URL . 'assets/css/product-order.css', array(), FELIPIX_VERSION );
+			wp_enqueue_script( 'felipix-product-order', FELIPIX_URL . 'assets/js/product-order.js', array( 'jquery', 'jquery-ui-sortable' ), FELIPIX_VERSION, true );
+			wp_localize_script( 'felipix-product-order', 'FELIPIX_PRODUCT_ORDER', array( 'ajaxUrl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'felipix_save_product_order' ) ) );
+		}
 	}
 
 	/**
@@ -534,6 +567,37 @@ class FELIPIX_Product {
 	public function add_price_column( $columns ) {
 		$columns['felipix_price'] = 'Preço';
 		return $columns;
+	}
+
+	/** Adds a direct position control to the Products PIX listing. */
+	public function add_position_column( $columns ) {
+		return array_slice( $columns, 0, 2, true ) + array( 'felipix_position' => 'Posição' ) + array_slice( $columns, 2, null, true );
+	}
+
+	/** Renders the drag handle and numeric position field. */
+	public function render_position_column( $column, $post_id ) {
+		if ( 'felipix_position' !== $column ) { return; }
+		printf( '<span class="felipix-product-drag" aria-hidden="true">↕</span><label class="screen-reader-text" for="felipix-position-%1$d">Posição</label><input id="felipix-position-%1$d" class="small-text felipix-product-position" type="number" min="0" step="1" value="%2$d" data-product-id="%1$d" />', (int) $post_id, (int) get_post_field( 'menu_order', $post_id ) );
+	}
+
+	/** Applies manual positions in the store and in the default product list. */
+	public function apply_product_order( $query ) {
+		if ( ! $query instanceof WP_Query || self::CPT !== $query->get( 'post_type' ) || $query->get( 'orderby' ) ) { return; }
+		$query->set( 'orderby', array( 'menu_order' => 'ASC', 'title' => 'ASC' ) );
+		$query->set( 'order', 'ASC' );
+	}
+
+	/** Saves positions submitted by drag-and-drop or the numeric field. */
+	public function save_product_order() {
+		if ( ! current_user_can( 'edit_posts' ) ) { wp_send_json_error( array( 'message' => 'Sem permissão.' ), 403 ); }
+		check_ajax_referer( 'felipix_save_product_order', 'nonce' );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each pair is normalized with absint before use.
+		$items = isset( $_POST['items'] ) && is_array( $_POST['items'] ) ? wp_unslash( $_POST['items'] ) : array();
+		foreach ( $items as $item ) {
+			$id = isset( $item['id'] ) ? absint( $item['id'] ) : 0; $position = isset( $item['position'] ) ? absint( $item['position'] ) : 0;
+			if ( $id && self::CPT === get_post_type( $id ) && current_user_can( 'edit_post', $id ) ) { wp_update_post( array( 'ID' => $id, 'menu_order' => $position ) ); }
+		}
+		wp_send_json_success();
 	}
 
 	/**

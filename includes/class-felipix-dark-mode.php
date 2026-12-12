@@ -113,7 +113,13 @@ class FELIPIX_Dark_Mode {
 	public function save_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Acesso não autorizado.', 'felipenor-pix-checkout-for-mercado-pago' ) ); }
 		check_admin_referer( 'felipix_save_dark_mode' );
-		$input = isset( $_POST['felipix_dark_mode'] ) && is_array( $_POST['felipix_dark_mode'] ) ? wp_unslash( $_POST['felipix_dark_mode'] ) : array();
+		$input = array();
+		if ( isset( $_POST['felipix_dark_mode'] ) && is_array( $_POST['felipix_dark_mode'] ) ) {
+			// The nonce above protects this form; every setting is normalized again
+			// according to its expected type below.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized immediately with map_deep().
+			$input = map_deep( wp_unslash( $_POST['felipix_dark_mode'] ), 'sanitize_text_field' );
+		}
 		$settings = $this->settings();
 		$settings['dark_mode_enabled'] = ! empty( $input['enabled'] ) ? 1 : 0;
 		$settings['dark_mode_default'] = in_array( isset( $input['default'] ) ? $input['default'] : '', array( 'light', 'dark' ), true ) ? $input['default'] : 'light';
@@ -123,8 +129,14 @@ class FELIPIX_Dark_Mode {
 		foreach ( array( 'side', 'mobile_side' ) as $key ) { $settings[ 'dark_mode_' . $key ] = ( isset( $input[ $key ] ) && 'left' === $input[ $key ] ) ? 'left' : 'right'; }
 		foreach ( array( 'shape' => array( 'circle', 'square' ), 'style' => array( 'sun-moon', 'moon', 'sun', 'toggle', 'modern', 'minimal', 'custom-image' ), 'transition' => array( 'smooth', 'rotate', 'pulse', 'none' ) ) as $key => $allowed ) { $value = isset( $input[ $key ] ) ? sanitize_key( $input[ $key ] ) : ''; $settings[ 'dark_mode_' . $key ] = in_array( $value, $allowed, true ) ? $value : $allowed[0]; }
 		foreach ( array( 'bottom' => array( 0, 500 ), 'offset' => array( 0, 160 ), 'cart_gap' => array( 0, 100 ), 'width' => array( 28, 180 ), 'height' => array( 28, 180 ), 'icon_size' => array( 12, 100 ), 'radius' => array( 0, 80 ), 'padding' => array( 0, 50 ), 'mobile_bottom' => array( 0, 500 ), 'mobile_offset' => array( 0, 160 ), 'mobile_width' => array( 28, 160 ), 'mobile_height' => array( 28, 160 ), 'mobile_icon_size' => array( 12, 80 ), 'opacity' => array( 10, 100 ), 'shadow_strength' => array( 0, 80 ), 'speed' => array( 0, 2000 ) ) as $key => $range ) { $value = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : $settings[ 'dark_mode_' . $key ]; $settings[ 'dark_mode_' . $key ] = max( $range[0], min( $range[1], $value ) ); }
-		foreach ( array( 'light_bg', 'dark_bg', 'light_icon', 'dark_icon', 'border', 'shadow' ) as $key ) { $color = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : ''; $settings[ 'dark_mode_' . $key ] = $color ? $color : FELIPIX_Settings::defaults()[ 'dark_mode_' . $key ]; }
+		foreach ( array( 'light_bg', 'dark_bg', 'light_icon', 'dark_icon', 'border', 'shadow' ) as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked at the beginning of this handler.
+			$color = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : '';
+			$settings[ 'dark_mode_' . $key ] = $color ? $color : FELIPIX_Settings::defaults()[ 'dark_mode_' . $key ];
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked at the beginning of this handler.
 		$settings['dark_mode_light_image'] = isset( $input['light_image'] ) ? absint( $input['light_image'] ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked at the beginning of this handler.
 		$settings['dark_mode_dark_image'] = isset( $input['dark_image'] ) ? absint( $input['dark_image'] ) : 0;
 		$settings['dark_mode_animation'] = ! empty( $input['animation'] ) ? 1 : 0;
 		$settings['dark_mode_tooltip'] = ! empty( $input['tooltip'] ) ? 1 : 0;

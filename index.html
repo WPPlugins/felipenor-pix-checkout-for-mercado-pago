@@ -5,7 +5,17 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#101a30">
 	<meta name="description" content="Felipenor PIX Checkout for Mercado Pago: uma loja WordPress independente com produtos, carrinho, checkout e pagamentos PIX.">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Felipenor PIX Checkout for Mercado Pago">
+	<meta property="og:description" content="Uma loja WordPress independente com produtos, carrinho, checkout e pagamentos PIX.">
+	<meta property="og:url" content="https://felipenor.github.io/felipenor-pix-checkout-for-mercado-pago/">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Felipenor PIX Checkout for Mercado Pago">
+	<meta name="twitter:description" content="Uma loja WordPress independente com produtos, carrinho, checkout e pagamentos PIX.">
 	<title>Felipenor PIX Checkout for Mercado Pago</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 	<style>
 		:root {
 			color-scheme: light;
@@ -17,8 +27,11 @@
 			--navy-soft: #172541;
 			--line: #e4e9f1;
 			--green: #28d7a0;
+			--green-deep: #11815f;
 			--blue: #66a8ff;
 			--shadow: 0 24px 70px rgba(21, 37, 65, .12);
+			--ease-out: cubic-bezier(.22, 1, .36, 1);
+			--ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 		}
 
 		* { box-sizing: border-box; }
@@ -32,6 +45,7 @@
 			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 			line-height: 1.65;
 			-webkit-font-smoothing: antialiased;
+			overflow-x: hidden;
 		}
 
 		a { color: inherit; }
@@ -42,11 +56,26 @@
 			border-radius: 6px;
 		}
 
+		::selection { background: rgba(40, 215, 160, .3); }
+
 		.wrap {
 			width: min(1120px, calc(100% - 40px));
 			margin-inline: auto;
 		}
 
+		/* ---------- Barra de progresso de leitura ---------- */
+		.reading-progress {
+			position: fixed;
+			top: 0; left: 0;
+			height: 3px;
+			width: 100%;
+			transform-origin: 0 50%;
+			transform: scaleX(0);
+			background: linear-gradient(90deg, var(--green), var(--blue));
+			z-index: 100;
+		}
+
+		/* ---------- Topo / hero ---------- */
 		.top {
 			position: relative;
 			overflow: hidden;
@@ -65,6 +94,22 @@
 			content: "";
 			opacity: .18;
 			pointer-events: none;
+		}
+
+		.orb {
+			position: absolute;
+			border-radius: 50%;
+			filter: blur(70px);
+			pointer-events: none;
+			animation: orb-drift 16s ease-in-out infinite alternate;
+		}
+
+		.orb-1 { top: -120px; right: -80px; width: 420px; height: 420px; background: rgba(45,130,189,.35); }
+		.orb-2 { bottom: -160px; left: -100px; width: 360px; height: 360px; background: rgba(40,215,160,.18); animation-delay: -8s; }
+
+		@keyframes orb-drift {
+			from { transform: translate3d(0, 0, 0) scale(1); }
+			to { transform: translate3d(40px, 30px, 0) scale(1.12); }
 		}
 
 		header, main, footer { position: relative; z-index: 1; }
@@ -100,7 +145,10 @@
 			color: var(--green);
 			font-size: 1.3rem;
 			font-weight: 800;
+			transition: transform .45s var(--ease-spring), box-shadow .3s ease;
 		}
+
+		.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 26px rgba(40,215,160,.4); }
 
 		.nav-links {
 			display: flex;
@@ -110,19 +158,37 @@
 		}
 
 		.nav-links a {
+			position: relative;
 			color: #c3ccdc;
 			text-decoration: none;
 			transition: color .2s ease;
 		}
 
-		.nav-links a:hover { color: #fff; }
+		.nav-links a:not(.nav-cta)::after {
+			position: absolute;
+			left: 0; bottom: -5px;
+			width: 100%;
+			height: 2px;
+			border-radius: 2px;
+			background: var(--green);
+			content: "";
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform .3s var(--ease-out);
+		}
+
+		.nav-links a:not(.nav-cta):hover { color: #fff; }
+		.nav-links a:not(.nav-cta):hover::after { transform: scaleX(1); }
 
 		.nav-links .nav-cta {
 			padding: 9px 15px;
 			border: 1px solid rgba(255,255,255,.22);
 			border-radius: 999px;
 			color: #fff;
+			transition: background .25s ease, border-color .25s ease, transform .25s ease;
 		}
+
+		.nav-links .nav-cta:hover { background: rgba(40,215,160,.15); border-color: rgba(40,215,160,.5); transform: translateY(-1px); }
 
 		.hero {
 			display: grid;
@@ -152,6 +218,12 @@
 			background: var(--green);
 			box-shadow: 0 0 18px rgba(40,215,160,.85);
 			content: "";
+			animation: pulse-dot 2.2s ease-in-out infinite;
+		}
+
+		@keyframes pulse-dot {
+			0%, 100% { transform: scale(1); opacity: 1; }
+			50% { transform: scale(1.35); opacity: .7; }
 		}
 
 		h1, h2, h3, p { margin-top: 0; }
@@ -165,11 +237,18 @@
 			line-height: 1.06;
 		}
 
-		h1 span {
+		h1 .grad {
 			background: linear-gradient(95deg, var(--green), #9af0d4 52%, var(--blue));
+			background-size: 200% 100%;
 			-webkit-background-clip: text;
 			background-clip: text;
 			color: transparent;
+			animation: grad-slide 5s ease-in-out infinite alternate;
+		}
+
+		@keyframes grad-slide {
+			from { background-position: 0% 50%; }
+			to { background-position: 100% 50%; }
 		}
 
 		.hero-copy {
@@ -197,15 +276,38 @@
 			font-size: .94rem;
 			font-weight: 700;
 			text-decoration: none;
-			transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+			transition: transform .25s var(--ease-out), box-shadow .25s ease, background .25s ease, border-color .25s ease;
 		}
 
 		.button:hover { transform: translateY(-2px); }
+		.button:active { transform: translateY(0) scale(.98); }
+
+		.button .arrow { display: inline-block; transition: transform .25s var(--ease-out); }
+		.button:hover .arrow { transform: translate(2px, -2px); }
+		.button:hover .arrow-down { transform: translateY(2px); }
 
 		.button-primary {
+			position: relative;
 			background: var(--green);
 			box-shadow: 0 10px 28px rgba(40,215,160,.2);
 			color: #09271f;
+			overflow: hidden;
+		}
+
+		.button-primary::before {
+			position: absolute;
+			top: 0; left: -80%;
+			width: 60%;
+			height: 100%;
+			background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+			content: "";
+			transform: skewX(-20deg);
+			animation: sheen 3.4s ease-in-out infinite;
+		}
+
+		@keyframes sheen {
+			0% { left: -80%; }
+			55%, 100% { left: 130%; }
 		}
 
 		.button-primary:hover { box-shadow: 0 14px 32px rgba(40,215,160,.3); }
@@ -223,10 +325,18 @@
 			font-size: .83rem;
 		}
 
+		/* ---------- Cartão de pagamento (hero) ---------- */
 		.checkout-art {
 			position: relative;
 			max-width: 435px;
 			justify-self: end;
+		}
+
+		.checkout-float { animation: float-card 6s ease-in-out infinite; }
+
+		@keyframes float-card {
+			0%, 100% { transform: translateY(0); }
+			50% { transform: translateY(-14px); }
 		}
 
 		.glow {
@@ -236,6 +346,12 @@
 			background: #2d82bd;
 			filter: blur(80px);
 			opacity: .25;
+			animation: glow-breathe 7s ease-in-out infinite alternate;
+		}
+
+		@keyframes glow-breathe {
+			from { opacity: .18; transform: scale(.94); }
+			to { opacity: .32; transform: scale(1.06); }
 		}
 
 		.payment-card {
@@ -284,6 +400,8 @@
 			background: rgba(9,17,32,.45);
 		}
 
+		.qr-scan { position: relative; width: 110px; height: 110px; }
+
 		.qr-art {
 			display: grid;
 			width: 110px;
@@ -310,6 +428,25 @@
 			font-weight: 900;
 		}
 
+		.qr-scan::after {
+			position: absolute;
+			left: 6px; right: 6px;
+			top: 0;
+			height: 3px;
+			border-radius: 3px;
+			background: linear-gradient(90deg, transparent, var(--green), transparent);
+			box-shadow: 0 0 14px rgba(40,215,160,.9);
+			content: "";
+			animation: qr-scan 2.6s ease-in-out infinite;
+		}
+
+		@keyframes qr-scan {
+			0%, 100% { top: 6px; opacity: 0; }
+			12% { opacity: 1; }
+			50% { top: 100px; opacity: 1; }
+			62% { opacity: 0; }
+		}
+
 		.pix-copy strong { display: block; margin-bottom: 5px; color: #f7fbff; font-size: .86rem; }
 		.pix-copy span { display: block; color: #9daac0; font-size: .76rem; line-height: 1.45; }
 
@@ -331,6 +468,7 @@
 			border-radius: 50%;
 			background: var(--green);
 			box-shadow: 0 0 14px rgba(40,215,160,.8);
+			animation: pulse-dot 1.8s ease-in-out infinite;
 		}
 
 		.note {
@@ -340,6 +478,19 @@
 			text-align: center;
 		}
 
+		/* ---------- Entrada do hero ---------- */
+		.hero-in { opacity: 0; transform: translateY(26px); animation: hero-in .8s var(--ease-out) forwards; }
+		.hero-in.d1 { animation-delay: .08s; }
+		.hero-in.d2 { animation-delay: .18s; }
+		.hero-in.d3 { animation-delay: .3s; }
+		.hero-in.d4 { animation-delay: .42s; }
+		.hero-in.d5 { animation-delay: .54s; }
+		.hero-art-in { opacity: 0; transform: translateY(30px) scale(.97); animation: hero-art-in 1s .3s var(--ease-out) forwards; }
+
+		@keyframes hero-in { to { opacity: 1; transform: translateY(0); } }
+		@keyframes hero-art-in { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+		/* ---------- Faixa de destaques ---------- */
 		.strip {
 			position: relative;
 			z-index: 2;
@@ -367,9 +518,22 @@
 
 		.strip-icon { color: #1ba981; font-size: 1.12rem; }
 
+		/* ---------- Revelação ao rolar ---------- */
+		.reveal {
+			opacity: 0;
+			transform: translateY(34px);
+			transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+			transition-delay: var(--reveal-delay, 0s);
+			will-change: opacity, transform;
+		}
+
+		.reveal.is-visible { opacity: 1; transform: none; }
+
+		/* ---------- Seções ---------- */
 		section { padding-block: 100px; }
 
 		.section-kicker {
+			display: inline-block;
 			margin-bottom: 12px;
 			color: #169b75;
 			font-size: .78rem;
@@ -394,6 +558,7 @@
 			font-size: 1.05rem;
 		}
 
+		/* ---------- Recursos ---------- */
 		.features {
 			display: grid;
 			grid-template-columns: repeat(3, 1fr);
@@ -407,10 +572,14 @@
 			border-radius: 18px;
 			background: #fff;
 			box-shadow: 0 8px 26px rgba(27,42,68,.035);
-			transition: transform .2s ease, box-shadow .2s ease;
+			transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease;
 		}
 
-		.feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+		.feature:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--shadow);
+			border-color: rgba(40,215,160,.35);
+		}
 
 		.feature-icon {
 			display: grid;
@@ -422,14 +591,20 @@
 			background: #e9fbf5;
 			color: #148d6c;
 			font-size: 1.2rem;
+			transition: transform .4s var(--ease-spring), background .3s ease, color .3s ease;
+		}
+
+		.feature:hover .feature-icon {
+			transform: rotate(-8deg) scale(1.12);
+			background: #d6f6ea;
+			color: var(--green-deep);
 		}
 
 		.feature h3 { margin-bottom: 8px; font-size: 1.05rem; letter-spacing: -.02em; }
 		.feature p { margin-bottom: 0; color: var(--muted); font-size: .91rem; }
 
-		.process {
-			background: #edf3fa;
-		}
+		/* ---------- Passos ---------- */
+		.process { background: #edf3fa; }
 
 		.steps {
 			display: grid;
@@ -465,11 +640,21 @@
 			color: #11815f;
 			font-size: .92rem;
 			font-weight: 800;
+			transition: transform .4s var(--ease-spring), box-shadow .3s ease, background .3s ease, color .3s ease;
+		}
+
+		.step:hover .step-number {
+			transform: scale(1.14);
+			background: var(--green);
+			border-color: var(--green);
+			color: #08251d;
+			box-shadow: 0 8px 22px rgba(40,215,160,.4);
 		}
 
 		.step h3 { margin-bottom: 8px; font-size: .98rem; }
 		.step p { max-width: 220px; margin-bottom: 0; color: var(--muted); font-size: .87rem; }
 
+		/* ---------- Instalação ---------- */
 		.install-grid {
 			display: grid;
 			grid-template-columns: .8fr 1.2fr;
@@ -503,7 +688,10 @@
 			color: #53627a;
 			font-size: .91rem;
 			counter-increment: install;
+			transition: transform .25s var(--ease-out);
 		}
+
+		.install-list li:hover { transform: translateX(4px); }
 
 		.install-list li::before {
 			display: grid;
@@ -520,6 +708,82 @@
 
 		.install-list strong { color: var(--ink); }
 
+		.install-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			margin: 0 0 18px;
+			padding: 8px 14px;
+			border: 1px solid rgba(40,215,160,.45);
+			border-radius: 999px;
+			background: #e9fbf5;
+			color: #0f7a5a;
+			font-size: .8rem;
+			font-weight: 800;
+		}
+
+		.install-badge .badge-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--green);
+			animation: pulse-dot 2s ease-in-out infinite;
+		}
+
+		.tab-list {
+			display: flex;
+			gap: 6px;
+			margin-bottom: 20px;
+			padding: 5px;
+			border: 1px solid var(--line);
+			border-radius: 12px;
+			background: #f0f4fa;
+		}
+
+		.tab-btn {
+			flex: 1;
+			padding: 10px 12px;
+			border: 0;
+			border-radius: 9px;
+			background: transparent;
+			color: #53627a;
+			font: inherit;
+			font-size: .88rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+		}
+
+		.tab-btn:hover { color: var(--green-deep); }
+
+		.tab-btn.is-active {
+			background: #fff;
+			color: var(--green-deep);
+			box-shadow: 0 3px 12px rgba(27,42,68,.12);
+		}
+
+		.tab-hint {
+			margin-left: 6px;
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: #e9fbf5;
+			color: #11815f;
+			font-size: .68rem;
+			font-weight: 800;
+		}
+
+		.tab-panel { display: none; }
+
+		.tab-panel.is-active {
+			display: block;
+			animation: tab-fade .45s var(--ease-out);
+		}
+
+		@keyframes tab-fade {
+			from { opacity: 0; transform: translateY(10px); }
+			to { opacity: 1; transform: none; }
+		}
+
 		.setup-card {
 			padding: 30px;
 			border: 1px solid rgba(102,168,255,.18);
@@ -527,10 +791,30 @@
 			background: linear-gradient(145deg, #13223d, #1a3151);
 			box-shadow: var(--shadow);
 			color: #eff5ff;
+			transition: transform .4s var(--ease-out), box-shadow .4s ease;
 		}
+
+		.setup-card:hover { transform: translateY(-4px); box-shadow: 0 30px 80px rgba(21,37,65,.2); }
 
 		.setup-card h3 { margin-bottom: 8px; font-size: 1.2rem; }
 		.setup-card > p { margin-bottom: 22px; color: #afbdd2; font-size: .9rem; }
+		.setup-intro { margin-bottom: 24px; }
+		.setup-intro h3 {
+			max-width: 580px;
+			margin-bottom: 12px;
+			color: var(--ink);
+			font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+			font-weight: 750;
+			letter-spacing: -.045em;
+			line-height: 1.12;
+		}
+		.setup-intro p {
+			max-width: 590px;
+			margin-bottom: 0;
+			color: var(--muted);
+			font-size: 1rem;
+			line-height: 1.6;
+		}
 
 		.config-row {
 			display: flex;
@@ -545,10 +829,8 @@
 		.config-row span:last-child { color: #a1f0d7; font-weight: 700; text-align: right; }
 		.setup-foot { margin: 20px 0 0 !important; color: #92a2bb !important; font-size: .79rem !important; }
 
-		.shortcodes {
-			background: var(--navy);
-			color: #f5f8ff;
-		}
+		/* ---------- Shortcodes ---------- */
+		.shortcodes { background: var(--navy); color: #f5f8ff; }
 
 		.shortcodes .section-kicker { color: #73e5bd; }
 		.shortcodes .section-heading { color: #f5f8ff; }
@@ -569,11 +851,18 @@
 			border: 1px solid rgba(255,255,255,.12);
 			border-radius: 13px;
 			background: rgba(255,255,255,.045);
+			transition: transform .3s var(--ease-out), background .3s ease, border-color .3s ease;
+		}
+
+		.code-item:hover {
+			transform: translateY(-3px);
+			background: rgba(40,215,160,.08);
+			border-color: rgba(40,215,160,.35);
 		}
 
 		.code-item code {
 			color: #8eeed0;
-			font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+			font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 			font-size: .91rem;
 			white-space: nowrap;
 		}
@@ -594,6 +883,7 @@
 		.notice-box > span { color: #91c2ff; font-size: 1.15rem; }
 		.notice-box p { margin: 0; color: #b8c5d8; font-size: .87rem; }
 
+		/* ---------- Área do cliente ---------- */
 		.name-section {
 			background:
 				radial-gradient(ellipse at 12% 20%, rgba(40,215,160,.12), transparent 30%),
@@ -610,8 +900,6 @@
 		.name-grid .section-lead { margin-bottom: 24px; }
 
 		.name-form {
-			display: grid;
-			gap: 16px;
 			padding: 28px;
 			border: 1px solid rgba(102,168,255,.16);
 			border-radius: 20px;
@@ -622,39 +910,16 @@
 		.name-form h3 { margin-bottom: 2px; font-size: 1.15rem; }
 		.name-form > p { margin-bottom: 4px; color: var(--muted); font-size: .88rem; }
 
-		.form-row {
-			display: grid;
-			gap: 7px;
+		.name-form code {
+			padding: 1px 6px;
+			border-radius: 6px;
+			background: #eef3fa;
+			color: #0f5c88;
+			font-family: "JetBrains Mono", ui-monospace, monospace;
+			font-size: .84em;
 		}
 
-		.form-row label {
-			color: #44546d;
-			font-size: .82rem;
-			font-weight: 750;
-		}
-
-		.name-form input,
-		.name-form textarea {
-			width: 100%;
-			border: 1px solid #dbe3ef;
-			border-radius: 11px;
-			background: #fbfcfe;
-			color: var(--ink);
-			font: inherit;
-			font-size: .92rem;
-		}
-
-		.name-form input { height: 48px; padding-inline: 14px; }
-		.name-form textarea { min-height: 112px; resize: vertical; padding: 12px 14px; }
-
-		.name-form input:focus,
-		.name-form textarea:focus {
-			border-color: #66a8ff;
-			outline: 3px solid rgba(102,168,255,.16);
-		}
-
-		.name-form .button { border: 0; cursor: pointer; }
-
+		/* ---------- FAQ ---------- */
 		.faq-list {
 			display: grid;
 			gap: 10px;
@@ -666,7 +931,11 @@
 			border: 1px solid var(--line);
 			border-radius: 14px;
 			background: #fff;
+			transition: border-color .3s ease, box-shadow .3s ease;
 		}
+
+		details:hover { border-color: rgba(40,215,160,.4); }
+		details[open] { border-color: rgba(40,215,160,.5); box-shadow: 0 12px 34px rgba(27,42,68,.08); }
 
 		summary {
 			display: flex;
@@ -679,11 +948,38 @@
 		}
 
 		summary::-webkit-details-marker { display: none; }
-		summary::after { color: #189975; content: "+"; font-size: 1.35rem; line-height: 1; }
-		details[open] summary::after { content: "−"; }
+		summary::after {
+			display: grid;
+			width: 28px;
+			height: 28px;
+			flex-shrink: 0;
+			place-items: center;
+			border-radius: 50%;
+			background: #e9fbf5;
+			color: #189975;
+			content: "+";
+			font-size: 1.2rem;
+			line-height: 1;
+			transition: transform .35s var(--ease-spring), background .3s ease;
+		}
+
+		details[open] summary::after { content: "−"; transform: rotate(180deg); background: #d6f6ea; }
+
+		details .faq-body {
+			display: grid;
+			grid-template-rows: 0fr;
+			transition: grid-template-rows .4s var(--ease-out);
+		}
+
+		details[open] .faq-body { grid-template-rows: 1fr; }
+
+		details .faq-inner { overflow: hidden; }
 		details p { margin: 12px 0 0; color: var(--muted); font-size: .91rem; }
 
+		/* ---------- CTA final ---------- */
 		.final-cta {
+			position: relative;
+			overflow: hidden;
 			padding: 64px 28px;
 			border: 1px solid rgba(102,168,255,.15);
 			border-radius: 25px;
@@ -694,15 +990,35 @@
 			text-align: center;
 		}
 
+		.final-cta::before {
+			position: absolute;
+			top: -140px;
+			left: 50%;
+			width: 480px;
+			height: 280px;
+			background: rgba(40,215,160,.22);
+			border-radius: 50%;
+			filter: blur(80px);
+			content: "";
+			transform: translateX(-50%);
+			animation: glow-breathe 6s ease-in-out infinite alternate;
+		}
+
+		.final-cta > * { position: relative; }
+
 		.final-cta h2 { max-width: 640px; margin: 0 auto 13px; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1.12; }
 		.final-cta p { max-width: 570px; margin: 0 auto 24px; color: #b4c1d5; }
 		.final-cta .actions { justify-content: center; }
 
+		/* ---------- Rodapé ---------- */
 		footer {
 			margin-top: 90px;
-			padding-block: 28px;
-			border-top: 1px solid var(--line);
-			color: #718099;
+			padding: 38px 0 24px;
+			border-top: 1px solid rgba(255,255,255,.1);
+			background:
+				radial-gradient(ellipse at 85% 0, rgba(40,215,160,.1), transparent 34%),
+				var(--navy);
+			color: #b9c5d8;
 			font-size: .82rem;
 		}
 
@@ -713,10 +1029,37 @@
 			gap: 20px;
 		}
 
-		.footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
-		.footer-links a { color: #4a5a73; text-decoration: none; }
-		.footer-links a:hover { color: #11815f; }
+		.footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+		.footer-links a {
+			display: inline-flex;
+			min-height: 40px;
+			align-items: center;
+			padding: 8px 13px;
+			border: 1px solid rgba(255,255,255,.18);
+			border-radius: 999px;
+			background: rgba(255,255,255,.05);
+			color: #edf4ff;
+			font-weight: 650;
+			text-decoration: none;
+			transition: transform .2s ease, border-color .2s ease, background .2s ease, color .2s ease;
+		}
 
+		.footer-links a:hover {
+			transform: translateY(-2px);
+			border-color: rgba(40,215,160,.55);
+			background: rgba(40,215,160,.12);
+			color: #fff;
+		}
+
+		footer small {
+			display: block;
+			padding-top: 16px;
+			border-top: 1px solid rgba(255,255,255,.1);
+			color: #93a2ba;
+			line-height: 1.6;
+		}
+
+		/* ---------- Responsivo ---------- */
 		@media (max-width: 850px) {
 			.hero { grid-template-columns: 1fr; gap: 45px; min-height: auto; padding-block: 68px 82px; }
 			.checkout-art { width: min(100%, 470px); justify-self: center; }
@@ -741,7 +1084,9 @@
 			.hero-copy { font-size: 1rem; }
 			.payment-card { padding: 19px; border-radius: 20px; }
 			.pix-preview { grid-template-columns: 88px 1fr; gap: 13px; padding: 11px; }
-			.qr-art { width: 88px; height: 88px; background-size: auto, auto, 12px 12px; }
+			.qr-scan, .qr-art { width: 88px; height: 88px; }
+			.qr-art { background-size: auto, auto, 12px 12px; }
+			@keyframes qr-scan { 0%, 100% { top: 4px; opacity: 0; } 12% { opacity: 1; } 50% { top: 80px; opacity: 1; } 62% { opacity: 0; } }
 			.amount { font-size: 2.1rem; }
 			.strip-inner { gap: 17px 7px; padding-block: 19px; }
 			.strip-item { justify-content: flex-start; font-size: .75rem; }
@@ -768,11 +1113,17 @@
 				animation-duration: .01ms !important;
 				animation-iteration-count: 1 !important;
 			}
+			.reveal, .hero-in, .hero-art-in { opacity: 1 !important; transform: none !important; }
 		}
 	</style>
 </head>
 <body>
+	<div class="reading-progress" aria-hidden="true"></div>
+
 	<div class="top">
+		<div class="orb orb-1" aria-hidden="true"></div>
+		<div class="orb orb-2" aria-hidden="true"></div>
+
 		<header class="wrap">
 			<nav aria-label="Navegação principal">
 				<a class="brand" href="#inicio">
@@ -792,37 +1143,41 @@
 		<main id="inicio">
 			<div class="wrap hero">
 				<div>
-					<p class="eyebrow">Plugin para WordPress · versão 1.15.26</p>
-					<h1>Uma loja leve.<br>PIX direto no <span>checkout.</span></h1>
-					<p class="hero-copy">Cadastre produtos, monte um carrinho e receba pagamentos PIX pelo Mercado Pago — com uma experiência de compra integrada ao seu site WordPress.</p>
-					<div class="actions">
-						<a class="button button-primary" href="https://github.com/Felipenor/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Ver repositório no GitHub <span aria-hidden="true">↗</span></a>
-						<a class="button button-secondary" href="#instalacao">Como instalar <span aria-hidden="true">→</span></a>
-						<a class="button button-secondary" href="#recursos">Explorar recursos</a>
-						<a class="button button-secondary" href="https://wordpress.org/plugins/search/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">WordPress.org</a>
+					<p class="eyebrow hero-in d1">Plugin para WordPress · versão 1.15.28</p>
+					<h1 class="hero-in d2">Uma loja leve.<br>PIX direto no <span class="grad">checkout.</span></h1>
+					<p class="hero-copy hero-in d3">Cadastre produtos, monte um carrinho e receba pagamentos PIX pelo Mercado Pago — com uma experiência de compra integrada ao seu site WordPress.</p>
+					<div class="actions hero-in d4">
+						<a class="button button-primary" href="https://wordpress.org/plugins/search/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Instalar via WordPress.org <span class="arrow" aria-hidden="true">↗</span></a>
+						<a class="button button-secondary" href="#instalacao">Como instalar <span class="arrow arrow-down" aria-hidden="true">→</span></a>
+						<a class="button button-secondary" href="#recursos">Explorar recursos <span class="arrow arrow-down" aria-hidden="true">↓</span></a>
+						<a class="button button-secondary" href="https://github.com/Felipenor/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
 					</div>
-					<p class="version-note">Disponível no GitHub e no WordPress.org. Não exige WooCommerce e requer uma conta Mercado Pago com PIX habilitado.</p>
+					<p class="version-note hero-in d5">Agora publicado no WordPress.org: instale direto pelo painel, sem baixar nenhum arquivo. Não exige WooCommerce e requer uma conta Mercado Pago com PIX habilitado.</p>
 				</div>
 
 				<div class="checkout-art" aria-label="Ilustração de um checkout PIX" role="img">
 					<div class="glow"></div>
-					<div class="payment-card">
-						<div class="card-top">
-							<span>Resumo do pagamento</span>
-							<span class="pix-tag"><span aria-hidden="true">◆</span> PIX</span>
-						</div>
-						<p class="amount-label">Valor do pedido</p>
-						<p class="amount">R$ 89,90</p>
-						<div class="pix-preview">
-							<div class="qr-art" aria-hidden="true"><span class="qr-center">P</span></div>
-							<div class="pix-copy">
-								<strong>Escaneie ou copie</strong>
-								<span>QR Code e código PIX copia e cola para pagar pelo app do banco.</span>
+					<div class="checkout-float">
+						<div class="payment-card">
+							<div class="card-top">
+								<span>Resumo do pagamento</span>
+								<span class="pix-tag"><span aria-hidden="true">◆</span> PIX</span>
 							</div>
+							<p class="amount-label">Valor do pedido</p>
+							<p class="amount">R$ 89,90</p>
+							<div class="pix-preview">
+								<div class="qr-scan" aria-hidden="true">
+									<div class="qr-art"><span class="qr-center">P</span></div>
+								</div>
+								<div class="pix-copy">
+									<strong>Escaneie ou copie</strong>
+									<span>QR Code e código PIX copia e cola para pagar pelo app do banco.</span>
+								</div>
+							</div>
+							<div class="paid-state"><span class="paid-dot" aria-hidden="true"></span> Aguardando confirmação do pagamento</div>
 						</div>
-						<div class="paid-state"><span class="paid-dot" aria-hidden="true"></span> Aguardando confirmação do pagamento</div>
+						<p class="note">Ilustração demonstrativa — não é um QR Code válido.</p>
 					</div>
-					<p class="note">Ilustração demonstrativa — não é um QR Code válido.</p>
 				</div>
 			</div>
 		</main>
@@ -830,51 +1185,51 @@
 
 	<div class="strip" aria-label="Destaques">
 		<div class="wrap strip-inner">
-			<div class="strip-item"><span class="strip-icon" aria-hidden="true">✓</span> Sem WooCommerce</div>
-			<div class="strip-item"><span class="strip-icon" aria-hidden="true">✓</span> Produtos físicos e digitais</div>
-			<div class="strip-item"><span class="strip-icon" aria-hidden="true">✓</span> QR Code e copia e cola</div>
-			<div class="strip-item"><span class="strip-icon" aria-hidden="true">✓</span> Modo de teste</div>
+			<div class="strip-item reveal"><span class="strip-icon" aria-hidden="true">✓</span> Sem WooCommerce</div>
+			<div class="strip-item reveal" style="--reveal-delay:.08s"><span class="strip-icon" aria-hidden="true">✓</span> Produtos físicos e digitais</div>
+			<div class="strip-item reveal" style="--reveal-delay:.16s"><span class="strip-icon" aria-hidden="true">✓</span> QR Code e copia e cola</div>
+			<div class="strip-item reveal" style="--reveal-delay:.24s"><span class="strip-icon" aria-hidden="true">✓</span> Modo de teste</div>
 		</div>
 	</div>
 
 	<section id="recursos">
 		<div class="wrap">
-			<p class="section-kicker">Feito para vender</p>
-			<h2 class="section-heading">O essencial para receber pedidos, sem complicar sua loja.</h2>
-			<p class="section-lead">Uma solução compacta que adiciona catálogo, carrinho e checkout PIX ao WordPress, com ferramentas práticas para acompanhar os pedidos.</p>
+			<p class="section-kicker reveal">Feito para vender</p>
+			<h2 class="section-heading reveal" style="--reveal-delay:.06s">O essencial para receber pedidos, sem complicar sua loja.</h2>
+			<p class="section-lead reveal" style="--reveal-delay:.12s">Uma solução compacta que adiciona catálogo, carrinho e checkout PIX ao WordPress, com ferramentas práticas para acompanhar os pedidos.</p>
 
 			<div class="features">
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.0s">
 					<div class="feature-icon" aria-hidden="true">▦</div>
 					<h3>Vitrine de produtos</h3>
 					<p>Cadastre produtos com preço, resumo, galeria de imagens e disponibilidade em estoque.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.07s">
 					<div class="feature-icon" aria-hidden="true">▣</div>
 					<h3>Checkout PIX</h3>
 					<p>Gere um QR Code e um código copia e cola para o cliente pagar pelo aplicativo do banco.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.14s">
 					<div class="feature-icon" aria-hidden="true">↗</div>
 					<h3>Pedidos acompanhados</h3>
 					<p>Atualize a situação do pagamento por notificações e consulta à API do Mercado Pago.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.21s">
 					<div class="feature-icon" aria-hidden="true">◈</div>
 					<h3>Produtos físicos ou digitais</h3>
 					<p>Peça endereço de entrega para itens físicos e configure orientações para produtos digitais.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.28s">
 					<div class="feature-icon" aria-hidden="true">✉</div>
 					<h3>Área do Cliente</h3>
 					<p>Clientes podem criar uma conta, entrar em uma página exclusiva e acompanhar os pedidos vinculados.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.35s">
 					<div class="feature-icon" aria-hidden="true">⚙</div>
 					<h3>Painel integrado</h3>
 					<p>Gerencie produtos, pedidos, clientes, páginas da loja e campos extras do checkout no WordPress.</p>
 				</article>
-				<article class="feature">
+				<article class="feature reveal" style="--reveal-delay:.42s">
 					<div class="feature-icon" aria-hidden="true">☾</div>
 					<h3>Dark Mode opcional</h3>
 					<p>Ative quando desejar, personalize o botão no painel e deixe cada visitante escolher entre modo claro e escuro.</p>
@@ -885,26 +1240,26 @@
 
 	<section class="process" id="como-funciona">
 		<div class="wrap">
-			<p class="section-kicker">Do cadastro ao pagamento</p>
-			<h2 class="section-heading">Comece com poucos passos.</h2>
-			<p class="section-lead">As páginas principais são criadas durante a ativação. Depois, configure a integração e publique seus produtos.</p>
+			<p class="section-kicker reveal">Do cadastro ao pagamento</p>
+			<h2 class="section-heading reveal" style="--reveal-delay:.06s">Comece com poucos passos.</h2>
+			<p class="section-lead reveal" style="--reveal-delay:.12s">As páginas principais são criadas durante a ativação. Depois, configure a integração e publique seus produtos.</p>
 			<div class="steps">
-				<article class="step">
+				<article class="step reveal" style="--reveal-delay:.0s">
 					<div class="step-number">01</div>
 					<h3>Instale o plugin</h3>
 					<p>Envie o ZIP pelo painel do WordPress e ative o plugin.</p>
 				</article>
-				<article class="step">
+				<article class="step reveal" style="--reveal-delay:.1s">
 					<div class="step-number">02</div>
 					<h3>Conecte o Mercado Pago</h3>
 					<p>Configure primeiro o Access Token de teste para validar o fluxo.</p>
 				</article>
-				<article class="step">
+				<article class="step reveal" style="--reveal-delay:.2s">
 					<div class="step-number">03</div>
 					<h3>Cadastre produtos</h3>
 					<p>Adicione preço, imagens, estoque e tipo de produto.</p>
 				</article>
-				<article class="step">
+				<article class="step reveal" style="--reveal-delay:.3s">
 					<div class="step-number">04</div>
 					<h3>Teste e publique</h3>
 					<p>Confira checkout, e-mails e notificações antes de usar credenciais de produção.</p>
@@ -915,32 +1270,54 @@
 
 	<section id="instalacao">
 		<div class="wrap install-grid">
-			<div>
+			<div class="reveal">
 				<p class="section-kicker">Instalação</p>
-				<h2 class="section-heading">Seu site continua sendo o centro da loja.</h2>
-				<p class="section-lead">Instale como qualquer plugin WordPress. Não precisa configurar uma plataforma de loja separada.</p>
+				<h2 class="section-heading">Instale em minutos, sem sair do painel.</h2>
+				<p class="section-lead">O plugin já está publicado no WordPress.org: nenhum arquivo para baixar — basta buscar pelo nome e clicar em instalar. Prefere o arquivo ZIP? O tutorial completo está na segunda aba.</p>
+				<p class="install-badge"><span class="badge-dot" aria-hidden="true"></span> Novo · já disponível no WordPress.org</p>
 				<div class="install-panel">
-					<h3>Instalar pelo painel</h3>
-					<ol class="install-list">
-						<li><span>Acesse <strong>Plugins → Adicionar novo → Enviar plugin</strong>.</span></li>
-						<li><span>Selecione o arquivo ZIP do plugin e escolha <strong>Instalar agora</strong>.</span></li>
-						<li><span>Ative <strong>Felipenor PIX Checkout for Mercado Pago</strong>.</span></li>
-						<li><span>Confira as páginas Loja, Carrinho, Checkout e Área do Cliente criadas pelo plugin.</span></li>
-					</ol>
+					<div class="tab-list" role="tablist" aria-label="Formas de instalação">
+						<button class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="tab-buscar" id="tab-btn-buscar">Buscar no painel <span class="tab-hint">sem download</span></button>
+						<button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-zip" id="tab-btn-zip">Enviar arquivo ZIP</button>
+					</div>
+
+					<div class="tab-panel is-active" id="tab-buscar" role="tabpanel" aria-labelledby="tab-btn-buscar">
+						<ol class="install-list">
+							<li><span>Acesse <strong>Plugins → Adicionar novo</strong> no painel do WordPress.</span></li>
+							<li><span>No campo de busca, digite <strong>Felipenor PIX Checkout</strong>.</span></li>
+							<li><span>Clique em <strong>Instalar agora</strong> no plugin e depois em <strong>Ativar</strong>.</span></li>
+							<li><span>Confira as páginas Loja, Carrinho, Checkout e Área do Cliente criadas pelo plugin.</span></li>
+						</ol>
+					</div>
+
+					<div class="tab-panel" id="tab-zip" role="tabpanel" aria-labelledby="tab-btn-zip">
+						<ol class="install-list">
+							<li><span>Baixe o ZIP na página do plugin no <strong>WordPress.org</strong> ou no <strong>GitHub</strong>.</span></li>
+							<li><span>Acesse <strong>Plugins → Adicionar novo → Enviar plugin</strong>.</span></li>
+							<li><span>Selecione o arquivo ZIP do plugin e escolha <strong>Instalar agora</strong>.</span></li>
+							<li><span>Ative <strong>Felipenor PIX Checkout for Mercado Pago</strong>.</span></li>
+						</ol>
+					</div>
 				</div>
 			</div>
 
-			<div class="setup-card" id="configuracao">
-				<h3>Configuração do pagamento</h3>
-				<p>Use as credenciais da sua própria aplicação Mercado Pago. O Access Token é usado para criar e consultar pagamentos.</p>
-				<div class="config-row"><span>Comece pelo</span><span>Modo de teste</span></div>
-				<div class="config-row"><span>Credencial usada</span><span>Access Token</span></div>
-				<div class="config-row"><span>Confirmação</span><span>Webhook + consulta</span></div>
-				<p class="setup-foot">A conta precisa ter PIX habilitado. Para produção, use credenciais de produção e um site com HTTPS. Nunca compartilhe ou publique seu Access Token.</p>
-				<div class="actions">
-					<a class="button button-primary" href="https://www.mercadopago.com.br/developers/panel/app" target="_blank" rel="noopener noreferrer">Abrir integrações Mercado Pago <span aria-hidden="true">↗</span></a>
-					<a class="button button-secondary" href="https://github.com/Felipenor/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Instalar plugin via GitHub <span aria-hidden="true">↗</span></a>
-					<a class="button button-secondary" href="https://wordpress.org/plugins/search/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Instalar plugin via WordPress.org <span aria-hidden="true">↗</span></a>
+			<div>
+				<div class="setup-intro">
+					<h3>Seu site continua sendo o centro da loja.</h3>
+					<p>Instale como qualquer plugin WordPress. Não precisa configurar uma plataforma de loja separada.</p>
+				</div>
+				<div class="setup-card reveal" style="--reveal-delay:.12s" id="configuracao">
+					<h3>Configuração do pagamento</h3>
+					<p>Use as credenciais da sua própria aplicação Mercado Pago. O Access Token é usado para criar e consultar pagamentos.</p>
+					<div class="config-row"><span>Comece pelo</span><span>Modo de teste</span></div>
+					<div class="config-row"><span>Credencial usada</span><span>Access Token</span></div>
+					<div class="config-row"><span>Confirmação</span><span>Webhook + consulta</span></div>
+					<p class="setup-foot">A conta precisa ter PIX habilitado. Para produção, use credenciais de produção e um site com HTTPS. Nunca compartilhe ou publique seu Access Token.</p>
+					<div class="actions">
+						<a class="button button-primary" href="https://www.mercadopago.com.br/developers/panel/app" target="_blank" rel="noopener noreferrer">Abrir integrações Mercado Pago <span class="arrow" aria-hidden="true">↗</span></a>
+						<a class="button button-secondary" href="https://wordpress.org/plugins/search/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Instalar via WordPress.org <span class="arrow" aria-hidden="true">↗</span></a>
+						<a class="button button-secondary" href="https://github.com/Felipenor/felipenor-pix-checkout-for-mercado-pago" target="_blank" rel="noopener noreferrer">Instalar via GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -948,23 +1325,23 @@
 
 	<section class="shortcodes" id="shortcodes">
 		<div class="wrap">
-			<p class="section-kicker">Personalize as páginas</p>
-			<h2 class="section-heading">Shortcodes para colocar a loja onde quiser.</h2>
-			<p class="section-lead">As páginas criadas pelo plugin já recebem os shortcodes correspondentes. Você também pode inseri-los em outras páginas.</p>
+			<p class="section-kicker reveal">Personalize as páginas</p>
+			<h2 class="section-heading reveal" style="--reveal-delay:.06s">Shortcodes para colocar a loja onde quiser.</h2>
+			<p class="section-lead reveal" style="--reveal-delay:.12s">As páginas criadas pelo plugin já recebem os shortcodes correspondentes. Você também pode inseri-los em outras páginas.</p>
 
 			<div class="code-grid">
-				<div class="code-item"><code>[felipix_products]</code><span>Vitrine de produtos</span></div>
-				<div class="code-item"><code>[felipix_products limit="12"]</code><span>Vitrine limitada</span></div>
-				<div class="code-item"><code>[felipix_cart]</code><span>Carrinho de compras</span></div>
-				<div class="code-item"><code>[felipix_checkout]</code><span>Checkout do carrinho</span></div>
-				<div class="code-item"><code>[felipix_checkout id="123"]</code><span>Checkout de um produto</span></div>
-				<div class="code-item"><code>[felipix_portal_cliente]</code><span>Portal de conta e pedidos do cliente</span></div>
-				<div class="code-item"><code>[felipix_login_cliente_publico]</code><span>Login público exclusivo para clientes</span></div>
-				<div class="code-item"><code>[felipix_recuperar_senha_cliente]</code><span>Recuperação de senha do cliente</span></div>
-				<div class="code-item"><code>[felipix_redefinir_senha_cliente]</code><span>Definição de nova senha</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.0s"><code>[felipix_products]</code><span>Vitrine de produtos</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.05s"><code>[felipix_products limit="12"]</code><span>Vitrine limitada</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.1s"><code>[felipix_cart]</code><span>Carrinho de compras</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.15s"><code>[felipix_checkout]</code><span>Checkout do carrinho</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.2s"><code>[felipix_checkout id="123"]</code><span>Checkout de um produto</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.25s"><code>[felipix_portal_cliente]</code><span>Portal de conta e pedidos do cliente</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.3s"><code>[felipix_login_cliente_publico]</code><span>Login público exclusivo para clientes</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.35s"><code>[felipix_recuperar_senha_cliente]</code><span>Recuperação de senha do cliente</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.4s"><code>[felipix_redefinir_senha_cliente]</code><span>Definição de nova senha</span></div>
 			</div>
 
-			<div class="notice-box">
+			<div class="notice-box reveal" style="--reveal-delay:.2s">
 				<span aria-hidden="true">ⓘ</span>
 				<p>Ative a opção “Qualquer pessoa pode se registrar” em Configurações → Geral → Membros para permitir que clientes criem uma conta e acompanhem os pedidos.</p>
 			</div>
@@ -973,14 +1350,14 @@
 
 	<section class="name-section" id="conta">
 		<div class="wrap name-grid">
-			<div>
+			<div class="reveal">
 				<p class="section-kicker">Compras acompanhadas</p>
 				<h2 class="section-heading">Uma conta para o cliente acompanhar cada pedido.</h2>
 				<p class="section-lead">O cliente pode criar a conta durante o checkout ou pelo Portal do Cliente, entrar em uma página própria e visualizar os pedidos vinculados ao perfil.</p>
 				<p class="section-lead">Para pedidos físicos, o administrador pode atualizar o status da entrega, localização atual, código de rastreio e uma mensagem para o cliente.</p>
 			</div>
 
-			<div class="name-form">
+			<div class="name-form reveal" style="--reveal-delay:.12s">
 				<h3>Login separado do painel</h3>
 				<p>A área do cliente não usa a tela administrativa <code>wp-login.php</code>. O plugin cria uma página de login exclusiva e também oferece recuperação de senha.</p>
 				<p><strong>Importante:</strong> para permitir novos cadastros, ative “Qualquer pessoa pode se registrar” nas configurações gerais do WordPress.</p>
@@ -990,41 +1367,45 @@
 
 	<section id="perguntas">
 		<div class="wrap">
-			<p class="section-kicker">Perguntas frequentes</p>
-			<h2 class="section-heading">Antes de começar.</h2>
+			<p class="section-kicker reveal">Perguntas frequentes</p>
+			<h2 class="section-heading reveal" style="--reveal-delay:.06s">Antes de começar.</h2>
 			<div class="faq-list">
-				<details>
+				<details class="reveal" style="--reveal-delay:.0s">
+					<summary>Preciso baixar algum arquivo para instalar?</summary>
+					<div class="faq-body"><div class="faq-inner"><p>Não. O plugin está publicado no WordPress.org: em <strong>Plugins → Adicionar novo</strong>, busque por “Felipenor PIX Checkout” e clique em Instalar agora. O envio de ZIP continua disponível na aba correspondente do tutorial, para quem preferir.</p></div></div>
+				</details>
+				<details class="reveal" style="--reveal-delay:.06s">
 					<summary>Preciso instalar o WooCommerce?</summary>
-					<p>Não. O plugin inclui catálogo, carrinho e checkout próprios. Ele não depende do WooCommerce.</p>
+					<div class="faq-body"><div class="faq-inner"><p>Não. O plugin inclui catálogo, carrinho e checkout próprios. Ele não depende do WooCommerce.</p></div></div>
 				</details>
-				<details>
+				<details class="reveal" style="--reveal-delay:.12s">
 					<summary>O plugin processa ou guarda os pagamentos?</summary>
-					<p>O Mercado Pago processa o pagamento. O plugin registra os pedidos no banco do WordPress e consulta a API para acompanhar o status. Revise sua política de privacidade para explicar o tratamento e o compartilhamento de dados.</p>
+					<div class="faq-body"><div class="faq-inner"><p>O Mercado Pago processa o pagamento. O plugin registra os pedidos no banco do WordPress e consulta a API para acompanhar o status. Revise sua política de privacidade para explicar o tratamento e o compartilhamento de dados.</p></div></div>
 				</details>
-				<details>
+				<details class="reveal" style="--reveal-delay:.18s">
 					<summary>Posso testar antes de vender?</summary>
-					<p>Sim. O painel oferece modo de teste. Use as credenciais de teste do Mercado Pago e valide o fluxo completo antes de configurar credenciais de produção.</p>
+					<div class="faq-body"><div class="faq-inner"><p>Sim. O painel oferece modo de teste. Use as credenciais de teste do Mercado Pago e valide o fluxo completo antes de configurar credenciais de produção.</p></div></div>
 				</details>
-				<details>
+				<details class="reveal" style="--reveal-delay:.24s">
 					<summary>Quais são os requisitos declarados?</summary>
-					<p>O plugin requer WordPress 6.2 ou superior e PHP 7.0 ou superior. Teste a integração em um ambiente seguro antes de usar credenciais de produção.</p>
+					<div class="faq-body"><div class="faq-inner"><p>O plugin requer WordPress 6.2 ou superior e PHP 7.0 ou superior. Teste a integração em um ambiente seguro antes de usar credenciais de produção.</p></div></div>
 				</details>
-				<details>
+				<details class="reveal" style="--reveal-delay:.3s">
 					<summary>Como o comprador acessa os pedidos?</summary>
-					<p>O comprador cria uma conta, entra pelo Portal do Cliente e acompanha os pedidos vinculados ao perfil. A recuperação de senha usa o serviço de e-mail configurado na hospedagem.</p>
+					<div class="faq-body"><div class="faq-inner"><p>O comprador cria uma conta, entra pelo Portal do Cliente e acompanha os pedidos vinculados ao perfil. A recuperação de senha usa o serviço de e-mail configurado na hospedagem.</p></div></div>
 				</details>
 			</div>
 		</div>
 	</section>
 
 	<section class="wrap" aria-label="Próximos passos">
-		<div class="final-cta">
+		<div class="final-cta reveal">
 			<p class="section-kicker">Felipenor PIX Checkout for Mercado Pago</p>
 			<h2>Uma experiência de compra simples, dentro do seu WordPress.</h2>
 			<p>Configure com credenciais de teste, revise as páginas e faça uma compra de teste antes de ativar a operação em produção.</p>
 			<div class="actions">
-				<a class="button button-primary" href="#instalacao">Ver instalação <span aria-hidden="true">↑</span></a>
-				<a class="button button-secondary" href="https://www.mercadopago.com.br/developers/pt/docs" target="_blank" rel="noopener noreferrer">Documentação Mercado Pago <span aria-hidden="true">↗</span></a>
+				<a class="button button-primary" href="#instalacao">Ver instalação <span class="arrow arrow-down" aria-hidden="true">↑</span></a>
+				<a class="button button-secondary" href="https://www.mercadopago.com.br/developers/pt/docs" target="_blank" rel="noopener noreferrer">Documentação Mercado Pago <span class="arrow" aria-hidden="true">↗</span></a>
 			</div>
 		</div>
 	</section>
@@ -1042,5 +1423,381 @@
 			<small>PIX e Mercado Pago são marcas e serviços de seus respectivos titulares. Este plugin é independente e não representa nem é afiliado oficialmente ao Mercado Pago.</small>
 		</div>
 	</footer>
+
+	<script>
+		(function () {
+			var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+			/* Revelação ao rolar */
+			var revealEls = document.querySelectorAll('.reveal');
+			if (!prefersReduced && 'IntersectionObserver' in window) {
+				var observer = new IntersectionObserver(function (entries) {
+					entries.forEach(function (entry) {
+						if (entry.isIntersecting) {
+							entry.target.classList.add('is-visible');
+							observer.unobserve(entry.target);
+						}
+					});
+				}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+				revealEls.forEach(function (el) { observer.observe(el); });
+			} else {
+				revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+			}
+
+			/* Abas do tutorial de instalação */
+			var tabButtons = document.querySelectorAll('.tab-btn');
+			tabButtons.forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					var panel = btn.closest('.install-panel');
+					if (!panel) return;
+					panel.querySelectorAll('.tab-btn').forEach(function (b) {
+						var active = b === btn;
+						b.classList.toggle('is-active', active);
+						b.setAttribute('aria-selected', active ? 'true' : 'false');
+					});
+					panel.querySelectorAll('.tab-panel').forEach(function (p) {
+						p.classList.toggle('is-active', p.id === btn.getAttribute('aria-controls'));
+					});
+				});
+			});
+
+			/* Barra de progresso de leitura */
+			var progress = document.querySelector('.reading-progress');
+			if (progress) {
+				var updateProgress = function () {
+					var doc = document.documentElement;
+					var max = doc.scrollHeight - window.innerHeight;
+					var ratio = max > 0 ? window.scrollY / max : 0;
+					progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)) + ')';
+				};
+				window.addEventListener('scroll', updateProgress, { passive: true });
+				window.addEventListener('resize', updateProgress);
+				updateProgress();
+			}
+		})();
+	</script>
+</body>
+</html>
+
+
+<style>
+#felipenor-youtube-popup {
+    position: fixed;
+    left: 15px;
+    bottom: 15px;
+    right: auto;
+    top: auto;
+    width: 360px;
+    max-width: calc(100vw - 30px);
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 2147483000;
+    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+}
+
+#felipenor-youtube-popup.felipenor-hidden {
+    display: none !important;
+}
+
+#felipenor-youtube-popup iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+#felipenor-youtube-close {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(0,0,0,.8);
+    color: #fff;
+    font: bold 25px Arial, sans-serif;
+    text-decoration: none;
+    line-height: 1;
+    z-index: 2;
+    cursor: pointer;
+}
+
+#felipenor-youtube-close:hover {
+    background: #e53935;
+}
+
+.felipenor-music-note {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2147483002;
+    font-size: 21px;
+    user-select: none;
+    animation: felipenor-note-animation 1.5s ease-out forwards;
+}
+
+@keyframes felipenor-note-animation {
+    0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-45px) rotate(25deg) scale(1.5);
+    }
+}
+
+@media (max-width: 480px) {
+    #felipenor-youtube-popup {
+        width: 280px;
+    }
+}
+</style>
+
+<div id="felipenor-youtube-popup">
+    <iframe
+        id="felipenor-youtube-frame"
+        title="Vídeo do YouTube"
+        src="about:blank"
+        loading="eager"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen>
+    </iframe>
+
+    <a
+        id="felipenor-youtube-close"
+        href="https://www.youtube.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Fechar e abrir vídeo no YouTube">×</a>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const videos = [
+        "277W6mWuE-o",
+        "2DXvEutCUJ0",
+        "spnNZg6CpAA",
+        "ZgOYrcSPTLk",
+        "lXqGlXhwi_4",
+        "8C3PuYuJxHI",
+        "0uVdmiQs-80",
+        "3pbGsdvg--4",
+        "6myOmfCcwv4",
+        "ElWyIQs3d64",
+        "6HqJH8Vf0IA",
+        "Z56VyICr_gs",
+        "eEde8r3lSGA",
+        "3-0_vRT48F4",
+        "SHe49S7lpvs",
+        "3M9c-aPMHtk",
+        "r65hBefPMFA",
+        "EL99ePChnG4",
+        "X48NsvjOEC8",
+        "E79Ggli3a30",
+        "aW-eaYPKbTw",
+        "ydo0HYPBitM",
+        "HRRRUHbg4ps",
+        "-06RnQ4hF4o",
+        "LdcMtSvQyDM",
+        "g6HYnyMCxYI",
+        "U1Jb5CRQDFc",
+        "2XT3llEl4tY",
+        "C1CYIwOcNl4",
+        "slU5wIIe9kA",
+        "dnKj1O8Mo8A",
+        "kJUhWUzd-OM",
+        "kR3HE2hZVRg",
+        "Rm4YIX8hn2E",
+        "yQqDhAGCid0",
+        "d9Zt2pEnkE0",
+        "I0GFon4JCJY",
+        "f09uzCKnsjk",
+        "4rs0QGEnWxA",
+        "ECSz5wJ_dds",
+        "T1SSibj1PyY",
+        "YDGYXVdqqzM",
+        "tgJMeW1OCfg",
+        "rPLyDRC--zE",
+        "udfPBPHntfw",
+        "L6KU7pZHvN8",
+        "PrMCJ8Ax4v4",
+        "XYURaLDqXG4",
+        "YsjYRvK3KFg",
+        "UXbVpB1SVV8",
+        "8pQjNYdmYcU"
+    ];
+
+    function iniciarFelipenorPlayer() {
+        const popup = document.getElementById("felipenor-youtube-popup");
+        const frame = document.getElementById("felipenor-youtube-frame");
+        const closeButton = document.getElementById("felipenor-youtube-close");
+
+        if (!popup || !frame || !closeButton) return;
+
+        if (popup.dataset.initialized === "true") return;
+        popup.dataset.initialized = "true";
+
+        const video = videos[Math.floor(Math.random() * videos.length)];
+        const youtubeUrl = "https://www.youtube.com/watch?v=" + video;
+
+        closeButton.href = youtubeUrl;
+
+        frame.src =
+            "https://www.youtube.com/embed/" +
+            video +
+            "?autoplay=1&mute=1&controls=1&rel=0&playsinline=1";
+
+        closeButton.addEventListener("click", function () {
+            popup.classList.add("felipenor-hidden");
+            frame.src = "about:blank";
+        });
+
+        /* Notas musicais */
+        const symbols = ["♪", "♫", "♬", "♩"];
+        const colors = [
+            "#ffb6c1",
+            "#add8e6",
+            "#e6b3ff",
+            "#fff0a6",
+            "#b5f2c2",
+            "#ffd1a9"
+        ];
+
+        let lastNoteTime = 0;
+
+        document.addEventListener("mousemove", function (event) {
+            const now = Date.now();
+
+            if (now - lastNoteTime < 90) return;
+            lastNoteTime = now;
+
+            const note = document.createElement("div");
+            note.className = "felipenor-music-note";
+
+            note.textContent =
+                symbols[Math.floor(Math.random() * symbols.length)];
+
+            note.style.left = event.clientX + "px";
+            note.style.top = event.clientY + "px";
+
+            note.style.color =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            document.body.appendChild(note);
+
+            const notes = document.querySelectorAll(".felipenor-music-note");
+
+            if (notes.length > 35) {
+                notes[0].remove();
+            }
+
+            note.addEventListener("animationend", function () {
+                note.remove();
+            });
+        });
+    }
+
+    /*
+     * Inicializa assim que o código encontra os elementos.
+     * Não aguarda imagens, vídeos ou o evento window.load.
+     */
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            iniciarFelipenorPlayer,
+            { once: true }
+        );
+    } else {
+        iniciarFelipenorPlayer();
+    }
+})();
+</script>
+
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 252, 252, 0.8); /* Cor ciano com transparência */
+      padding: 20px;
+      color: white; /* Altera a cor do texto para branco */
+      z-index: 999; /* Garante que o pop-up esteja acima de outros elementos */
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5); 
+      z-index: 998; 
+    }
+
+    .close {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      font-size: 30px; 
+      cursor: pointer;
+      color: white; 
+      background-color: red; 
+      padding: 5px 10px; 
+      font-weight: bold; 
+    }
+  </style>
+  <title>Pop-up</title>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="popup" id="popup">
+    <a class="close" id="close"
+       href="https://www.youtube.com/channel/UC3THqpLnrmjAnVJ93MaGfZw?sub_confirmation=1"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Fechar e abrir a confirmação de inscrição no canal do YouTube">&times;</a>
+    <h3>Inscreva-se No Meu Canal Do YouTube</h3>
+    <div id="___ytsubscribe_0" style="text-indent: 0px; ... ... margin: 0px; padding: 0px; background: transparent; border-style: none; float: none; line-height: normal; font-size: 1px; vertical-align: baseline; display: inline-block; width: 167px; height: 48px;">
+      <iframe ... ... ng-non-bindable="" frameborder="0" hspace="0" marginheight="0" marginwidth="0" scrolling="no" style="position: static; top: 0px; width: 167px; margin: 0px; border-style: none; left: 0px; ... ... visibility: visible; height: 48px;" tabindex="0" vspace="0" width="100%" id="I0_1698607711535" name="I0_1698607711535" ... ... src="https://www.youtube.com/subscribe_embed?usegapi=1&amp;channelid=UC3THqpLnrmjAnVJ93MaGfZw&amp;layout=full&amp;count=default&amp;origin=https%3A%2F%2Ffelipenordesenvolvedor.epizy.com&amp;gsrc=3p&amp;ic=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.pt_BR.QGnElhmNq_g.O%2Fd%3D1%2Frs%3DAHpOoo9sYmUA9Em_tDOz-9hNXbfp8V_wsQ%2Fm%3D__features__#_methods=onPlusOne%2C_ready%2C_close%2C_open%2C_resizeMe%2C_renderstart%2Concircled%2Cdrefresh%2Cerefresh%2Conload&amp;id=I0_1698607711535&amp;_gfid=I0_1698607711535&amp;parent=https%3A%2F%2Ffelipenordesenvolvedor.epizy.com&amp;pfname=&amp;rpctoken=15504248" ... ... data-gapiattached="true"></iframe>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      var popup = document.getElementById('popup');
+      var overlay = document.getElementById('overlay');
+      var close = document.getElementById('close');
+
+      function openPopup() {
+        popup.style.display = 'block';
+        overlay.style.display = 'block';
+      }
+
+      function closePopup() {
+        popup.style.display = 'none';
+        overlay.style.display = 'none';
+      }
+
+      overlay.addEventListener('click', closePopup);
+      close.addEventListener('click', closePopup);
+
+      openPopup(); // Chama a função para abrir o pop-up
+    });
+  </script>
 </body>
 </html>

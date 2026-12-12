@@ -227,6 +227,11 @@
 	font-size: .85rem;
 	margin-bottom: 12px;
 	flex: 1;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	overflow: hidden;
+	overflow-wrap: anywhere;
 }
 
 .felipix-card__content {

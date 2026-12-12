@@ -333,8 +333,8 @@ class FELIPIX_Shortcodes {
 				'post_type'      => FELIPIX_Product::CPT,
 				'posts_per_page' => absint( $atts['limit'] ),
 				'post_status'    => 'publish',
-				'orderby'        => 'date',
-				'order'          => 'DESC',
+				'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+				'order'          => 'ASC',
 				'no_found_rows'  => true,
 			)
 		);
@@ -1117,7 +1117,7 @@ class FELIPIX_Shortcodes {
 			// O JSON é validado abaixo item a item em resolve_items(). Aplicar
 			// sanitize_text_field() antes de json_decode() pode alterar a carga
 			// JSON enviada por alguns proxies/hospedagens e esvaziar o carrinho.
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The AJAX handlers validate felipix_nonce before calling this method.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The AJAX handlers validate felipix_nonce before calling this method; JSON is decoded and each item is validated by resolve_items().
 			$raw_items = wp_unslash( $_POST['items'] );
 			$decoded   = is_string( $raw_items ) ? json_decode( $raw_items, true ) : array();
 			if ( is_array( $decoded ) ) {
@@ -1336,8 +1336,8 @@ class FELIPIX_Shortcodes {
 	 * @return void
 	 */
 	private function render_customer_registration_notice() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Generic post-redirect message; content is sanitized before output.
 		if ( isset( $_GET['felipix_account_error'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Generic post-redirect message; content is sanitized and escaped before output.
 			echo '<p class="felipix-status is-error">' . esc_html( sanitize_text_field( wp_unslash( $_GET['felipix_account_error'] ) ) ) . '</p>';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Generic post-redirect status; it does not modify or expose data.
 		} elseif ( isset( $_GET['felipix_account_created'] ) ) {
