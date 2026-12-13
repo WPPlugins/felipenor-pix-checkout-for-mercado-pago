@@ -46,7 +46,7 @@ Features:
 
 == Video tutorial ==
 
-Watch the Portuguese tutorial showing how to create a store with FPay: https://www.youtube.com/watch?v=41bkG4qX6qw
+Watch the Portuguese tutorial showing how to create a store with Felipenor PIX Checkout for Mercado Pago: https://www.youtube.com/watch?v=41bkG4qX6qw
 
 == Mercado Pago credentials ==
 
