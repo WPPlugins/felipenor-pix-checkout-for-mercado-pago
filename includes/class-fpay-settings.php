@@ -12,14 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Gerencia a tela de configurações e o menu administrativo.
  */
-class FELIPIX_Settings {
+class FPAY_Settings {
 
 	/**
 	 * Nome da opção que armazena todas as configurações.
 	 *
 	 * @var string
 	 */
-	const OPTION = 'felipix_settings';
+	const OPTION = 'fpay_settings';
 
 	/**
 	 * Construtor: registra os hooks.
@@ -27,10 +27,10 @@ class FELIPIX_Settings {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
-		add_action( 'admin_post_felipix_clear_cache', array( $this, 'handle_clear_cache' ) );
-		add_action( 'admin_post_felipix_create_plugin_page', array( $this, 'handle_create_plugin_page' ) );
-		add_action( 'admin_post_felipix_create_privacy_page', array( $this, 'handle_create_privacy_page' ) );
-		add_action( 'admin_post_felipix_apply_privacy_template', array( $this, 'handle_apply_privacy_template' ) );
+		add_action( 'admin_post_fpay_clear_cache', array( $this, 'handle_clear_cache' ) );
+		add_action( 'admin_post_fpay_create_plugin_page', array( $this, 'handle_create_plugin_page' ) );
+		add_action( 'admin_post_fpay_create_privacy_page', array( $this, 'handle_create_privacy_page' ) );
+		add_action( 'admin_post_fpay_apply_privacy_template', array( $this, 'handle_apply_privacy_template' ) );
 		add_action( 'admin_notices', array( $this, 'cache_clear_notice' ) );
 		add_action( 'admin_notices', array( $this, 'page_conflict_notice' ) );
 		add_filter( 'admin_footer_text', array( $this, 'footer_credits' ) );
@@ -157,26 +157,26 @@ class FELIPIX_Settings {
 	 */
 	public function register_menu() {
 		add_submenu_page(
-			'felipix-dashboard',
+			'fpay-dashboard',
 			'Configurações',
 			'Configurações',
 			'manage_options',
-			'felipix-settings',
+			'fpay-settings',
 			array( $this, 'render_page' )
 		);
-		add_submenu_page( 'felipix-dashboard', 'Páginas e Privacidade', 'Páginas e Privacidade', 'manage_options', 'felipix-pages', array( $this, 'render_pages_page' ) );
+		add_submenu_page( 'fpay-dashboard', 'Páginas e Privacidade', 'Páginas e Privacidade', 'manage_options', 'fpay-pages', array( $this, 'render_pages_page' ) );
 	}
 
 	/** Definições das páginas públicas criadas pelo plugin. */
 	private function plugin_pages() {
 		return array(
-			'shop' => array( 'title' => 'Loja', 'shortcode' => '[felipix_products]', 'setting' => 'shop_page' ),
-			'cart' => array( 'title' => 'Carrinho', 'shortcode' => '[felipix_cart]', 'setting' => 'cart_page' ),
-			'checkout' => array( 'title' => 'Checkout', 'shortcode' => '[felipix_checkout_novo]', 'setting' => 'checkout_page' ),
-			'portal' => array( 'title' => 'Portal do Cliente', 'shortcode' => '[felipix_portal_cliente_novo]', 'setting' => 'customer_portal_page' ),
-			'login' => array( 'title' => 'Login do Cliente', 'shortcode' => '[felipix_login_cliente_publico]', 'setting' => 'customer_login_page' ),
-			'recovery' => array( 'title' => 'Recuperar Senha', 'shortcode' => '[felipix_recuperar_senha_cliente]', 'setting' => 'customer_recovery_page' ),
-			'reset' => array( 'title' => 'Redefinir Senha', 'shortcode' => '[felipix_redefinir_senha_cliente]', 'setting' => 'customer_reset_page' ),
+			'shop' => array( 'title' => 'Loja', 'shortcode' => '[fpay_products]', 'setting' => 'shop_page' ),
+			'cart' => array( 'title' => 'Carrinho', 'shortcode' => '[fpay_cart]', 'setting' => 'cart_page' ),
+			'checkout' => array( 'title' => 'Checkout', 'shortcode' => '[fpay_checkout_novo]', 'setting' => 'checkout_page' ),
+			'portal' => array( 'title' => 'Portal do Cliente', 'shortcode' => '[fpay_portal_cliente_novo]', 'setting' => 'customer_portal_page' ),
+			'login' => array( 'title' => 'Login do Cliente', 'shortcode' => '[fpay_login_cliente_publico]', 'setting' => 'customer_login_page' ),
+			'recovery' => array( 'title' => 'Recuperar Senha', 'shortcode' => '[fpay_recuperar_senha_cliente]', 'setting' => 'customer_recovery_page' ),
+			'reset' => array( 'title' => 'Redefinir Senha', 'shortcode' => '[fpay_redefinir_senha_cliente]', 'setting' => 'customer_reset_page' ),
 		);
 	}
 
@@ -185,29 +185,29 @@ class FELIPIX_Settings {
 		$pages = $this->plugin_pages();
 		if ( empty( $pages[ $key ] ) ) { return 0; }
 		$page = $pages[ $key ];
-		$page_id = wp_insert_post( array( 'post_title' => $page['title'], 'post_name' => 'felipix-' . sanitize_title( $page['title'] ), 'post_content' => $page['shortcode'], 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
-		if ( ! is_wp_error( $page_id ) && $page_id ) { update_post_meta( $page_id, '_felipix_managed_page', $key ); return (int) $page_id; }
+		$page_id = wp_insert_post( array( 'post_title' => $page['title'], 'post_name' => 'fpay-' . sanitize_title( $page['title'] ), 'post_content' => $page['shortcode'], 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
+		if ( ! is_wp_error( $page_id ) && $page_id ) { update_post_meta( $page_id, '_fpay_managed_page', $key ); return (int) $page_id; }
 		return 0;
 	}
 
 	public function handle_create_plugin_page() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso não autorizado.' ); }
-		check_admin_referer( 'felipix_create_plugin_page' );
+		check_admin_referer( 'fpay_create_plugin_page' );
 		$key = isset( $_POST['page_key'] ) ? sanitize_key( wp_unslash( $_POST['page_key'] ) ) : '';
 		$page_id = $this->create_plugin_page( $key );
 		$pages = $this->plugin_pages(); $settings = self::all();
 		if ( $page_id && isset( $pages[ $key ] ) ) { $settings[ $pages[ $key ]['setting'] ] = $page_id; update_option( self::OPTION, $settings ); }
-		$redirect = add_query_arg( array( 'created' => $page_id ? '1' : '0', '_felipix_notice' => wp_create_nonce( 'felipix_pages_notice' ) ), admin_url( 'admin.php?page=felipix-pages' ) );
+		$redirect = add_query_arg( array( 'created' => $page_id ? '1' : '0', '_fpay_notice' => wp_create_nonce( 'fpay_pages_notice' ) ), admin_url( 'admin.php?page=fpay-pages' ) );
 		wp_safe_redirect( $redirect ); exit;
 	}
 
 	public function handle_create_privacy_page() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso não autorizado.' ); }
-		check_admin_referer( 'felipix_create_privacy_page' );
+		check_admin_referer( 'fpay_create_privacy_page' );
 		$content = $this->privacy_template_content();
-		$page_id = wp_insert_post( array( 'post_title' => 'Política de Privacidade', 'post_name' => 'felipix-politica-de-privacidade', 'post_content' => $content, 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
-		if ( ! is_wp_error( $page_id ) && $page_id ) { update_option( 'felipix_privacy_page', (int) $page_id ); }
-		$redirect = add_query_arg( array( 'privacy_created' => $page_id ? '1' : '0', '_felipix_notice' => wp_create_nonce( 'felipix_pages_notice' ) ), admin_url( 'admin.php?page=felipix-pages' ) );
+		$page_id = wp_insert_post( array( 'post_title' => 'Política de Privacidade', 'post_name' => 'fpay-politica-de-privacidade', 'post_content' => $content, 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
+		if ( ! is_wp_error( $page_id ) && $page_id ) { update_option( 'fpay_privacy_page', (int) $page_id ); }
+		$redirect = add_query_arg( array( 'privacy_created' => $page_id ? '1' : '0', '_fpay_notice' => wp_create_nonce( 'fpay_pages_notice' ) ), admin_url( 'admin.php?page=fpay-pages' ) );
 		wp_safe_redirect( $redirect ); exit;
 	}
 
@@ -219,11 +219,11 @@ class FELIPIX_Settings {
 	 * @return int
 	 */
 	private function privacy_page_id() {
-		$page_id = (int) get_option( 'felipix_privacy_page' );
+		$page_id = (int) get_option( 'fpay_privacy_page' );
 		$page    = $page_id ? get_post( $page_id ) : null;
 		if ( ! $page instanceof WP_Post || 'page' !== $page->post_type || in_array( $page->post_status, array( 'trash', 'auto-draft' ), true ) ) {
 			if ( $page_id ) {
-				delete_option( 'felipix_privacy_page' );
+				delete_option( 'fpay_privacy_page' );
 			}
 			return 0;
 		}
@@ -233,16 +233,16 @@ class FELIPIX_Settings {
 	/** Conteúdo completo e editável da política de privacidade. */
 	private function privacy_template_content() {
 		$store = esc_html( get_bloginfo( 'name' ) );
-		return '<div class="felipix-privacy"><header class="felipix-privacy__hero"><p class="felipix-privacy__eyebrow">TRANSPARÊNCIA E PRIVACIDADE</p><h1>Política de Privacidade</h1><p>Saiba como a <strong>' . $store . '</strong> trata os dados necessários para oferecer uma compra segura e um bom atendimento.</p></header><nav class="felipix-privacy__summary"><strong>Nesta página:</strong><a href="#dados">Dados coletados</a><a href="#uso">Como usamos</a><a href="#pagamentos">Pagamentos</a><a href="#direitos">Seus direitos</a></nav><section id="dados"><h2>1. Dados que podemos coletar</h2><p>Ao navegar, comprar ou criar uma conta, podemos solicitar somente os dados necessários para atender seu pedido e manter sua conta: nome, e-mail, CPF, telefone, endereço de entrega, produtos adquiridos, valor, situação do pedido e respostas de campos personalizados que você preencher.</p><p>Para produtos físicos, solicitamos também os dados de entrega. Para acompanhar pedidos, a conta do cliente pode armazenar nome, e-mail, endereço, cidade e CEP.</p></section><section id="uso"><h2>2. Como usamos essas informações</h2><ul><li>Processar compras e gerar cobranças PIX;</li><li>Confirmar pagamento, preparar e acompanhar entregas;</li><li>Prestar suporte, responder solicitações de reembolso e informar o andamento do pedido;</li><li>Permitir acesso seguro à Área do Cliente;</li><li>Cumprir obrigações legais, fiscais e de prevenção a fraudes quando aplicável.</li></ul></section><section id="pagamentos"><h2>3. PIX e Mercado Pago</h2><p>Os pagamentos são processados pelo Mercado Pago. Para criar e confirmar uma cobrança PIX, são enviados ao Mercado Pago os dados necessários para a transação, como valor, descrição do pedido e dados do pagador exigidos pelo serviço.</p><p>O plugin Felipenor PIX Checkout for Mercado Pago não envia dados de navegação ou análises de uso ao seu desenvolvedor. Esta loja é responsável por suas próprias credenciais, produtos, atendimento e política de privacidade.</p></section><section><h2>4. Contas, senhas e segurança</h2><p>Quando você cria uma conta, sua senha é armazenada pelo WordPress em formato protegido (hash); a loja não visualiza sua senha original. Você pode alterar seus dados e senha pela Área do Cliente. Nunca envie sua senha por mensagem para a loja.</p></section><section><h2>5. Compartilhamento e retenção</h2><p>Não vendemos dados pessoais. As informações são compartilhadas somente quando necessário para processar pagamento, entregar produtos, cumprir obrigações legais ou atender uma solicitação legítima. Os dados de pedidos podem ser mantidos pelo período necessário para suporte, registros contábeis e obrigações legais.</p></section><section id="direitos"><h2>6. Seus direitos e contato</h2><p>Você pode solicitar acesso, correção ou atualização dos seus dados, bem como tirar dúvidas sobre o tratamento das informações. Entre em contato diretamente pelos canais de atendimento desta loja. Solicitações de reembolso também podem ser feitas pela Área do Cliente para pedidos pagos.</p></section><section><h2>7. Atualizações desta política</h2><p>Esta política pode ser atualizada para refletir melhorias no site, alterações de serviços ou requisitos legais. A versão publicada nesta página é a versão válida.</p></section><footer class="felipix-privacy__footer"><p><strong>Observação ao administrador:</strong> este é um modelo informativo. Edite esta página para incluir os canais de contato, a razão social, regras de entrega e outras informações específicas da sua loja.</p></footer></div>';
+		return '<div class="fpay-privacy"><header class="fpay-privacy__hero"><p class="fpay-privacy__eyebrow">TRANSPARÊNCIA E PRIVACIDADE</p><h1>Política de Privacidade</h1><p>Saiba como a <strong>' . $store . '</strong> trata os dados necessários para oferecer uma compra segura e um bom atendimento.</p></header><nav class="fpay-privacy__summary"><strong>Nesta página:</strong><a href="#dados">Dados coletados</a><a href="#uso">Como usamos</a><a href="#pagamentos">Pagamentos</a><a href="#direitos">Seus direitos</a></nav><section id="dados"><h2>1. Dados que podemos coletar</h2><p>Ao navegar, comprar ou criar uma conta, podemos solicitar somente os dados necessários para atender seu pedido e manter sua conta: nome, e-mail, CPF, telefone, endereço de entrega, produtos adquiridos, valor, situação do pedido e respostas de campos personalizados que você preencher.</p><p>Para produtos físicos, solicitamos também os dados de entrega. Para acompanhar pedidos, a conta do cliente pode armazenar nome, e-mail, endereço, cidade e CEP.</p></section><section id="uso"><h2>2. Como usamos essas informações</h2><ul><li>Processar compras e gerar cobranças PIX;</li><li>Confirmar pagamento, preparar e acompanhar entregas;</li><li>Prestar suporte, responder solicitações de reembolso e informar o andamento do pedido;</li><li>Permitir acesso seguro à Área do Cliente;</li><li>Cumprir obrigações legais, fiscais e de prevenção a fraudes quando aplicável.</li></ul></section><section id="pagamentos"><h2>3. PIX e Mercado Pago</h2><p>Os pagamentos são processados pelo Mercado Pago. Para criar e confirmar uma cobrança PIX, são enviados ao Mercado Pago os dados necessários para a transação, como valor, descrição do pedido e dados do pagador exigidos pelo serviço.</p><p>O plugin Felipenor PIX Checkout for Mercado Pago não envia dados de navegação ou análises de uso ao seu desenvolvedor. Esta loja é responsável por suas próprias credenciais, produtos, atendimento e política de privacidade.</p></section><section><h2>4. Contas, senhas e segurança</h2><p>Quando você cria uma conta, sua senha é armazenada pelo WordPress em formato protegido (hash); a loja não visualiza sua senha original. Você pode alterar seus dados e senha pela Área do Cliente. Nunca envie sua senha por mensagem para a loja.</p></section><section><h2>5. Compartilhamento e retenção</h2><p>Não vendemos dados pessoais. As informações são compartilhadas somente quando necessário para processar pagamento, entregar produtos, cumprir obrigações legais ou atender uma solicitação legítima. Os dados de pedidos podem ser mantidos pelo período necessário para suporte, registros contábeis e obrigações legais.</p></section><section id="direitos"><h2>6. Seus direitos e contato</h2><p>Você pode solicitar acesso, correção ou atualização dos seus dados, bem como tirar dúvidas sobre o tratamento das informações. Entre em contato diretamente pelos canais de atendimento desta loja. Solicitações de reembolso também podem ser feitas pela Área do Cliente para pedidos pagos.</p></section><section><h2>7. Atualizações desta política</h2><p>Esta política pode ser atualizada para refletir melhorias no site, alterações de serviços ou requisitos legais. A versão publicada nesta página é a versão válida.</p></section><footer class="fpay-privacy__footer"><p><strong>Observação ao administrador:</strong> este é um modelo informativo. Edite esta página para incluir os canais de contato, a razão social, regras de entrega e outras informações específicas da sua loja.</p></footer></div>';
 	}
 
 	/** Aplica o modelo somente mediante ação expressa do administrador. */
 	public function handle_apply_privacy_template() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso não autorizado.' ); }
-		check_admin_referer( 'felipix_apply_privacy_template' );
+		check_admin_referer( 'fpay_apply_privacy_template' );
 		$page_id = $this->privacy_page_id();
 		if ( $page_id ) { wp_update_post( array( 'ID' => $page_id, 'post_content' => $this->privacy_template_content() ) ); }
-		$redirect = add_query_arg( array( 'privacy_updated' => '1', '_felipix_notice' => wp_create_nonce( 'felipix_pages_notice' ) ), admin_url( 'admin.php?page=felipix-pages' ) );
+		$redirect = add_query_arg( array( 'privacy_updated' => '1', '_fpay_notice' => wp_create_nonce( 'fpay_pages_notice' ) ), admin_url( 'admin.php?page=fpay-pages' ) );
 		wp_safe_redirect( $redirect ); exit;
 	}
 
@@ -252,93 +252,93 @@ class FELIPIX_Settings {
 	 * @return void
 	 */
 	public function register_settings() {
-		register_setting( 'felipix_settings_group', self::OPTION, array( $this, 'sanitize' ) );
+		register_setting( 'fpay_settings_group', self::OPTION, array( $this, 'sanitize' ) );
 
 		add_settings_section(
-			'felipix_mp_section',
+			'fpay_mp_section',
 			'Credenciais do Mercado Pago',
 			array( $this, 'section_intro' ),
-			'felipix-settings'
+			'fpay-settings'
 		);
 
 		add_settings_field(
-			'felipix_test_mode',
+			'fpay_test_mode',
 			'Modo de teste',
 			array( $this, 'field_test_mode' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_public_key',
+			'fpay_public_key',
 			'Public Key (produção)',
 			array( $this, 'field_public_key' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_access_token',
+			'fpay_access_token',
 			'Access Token (produção)',
 			array( $this, 'field_access_token' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_test_public_key',
+			'fpay_test_public_key',
 			'Public Key (teste)',
 			array( $this, 'field_test_public_key' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_test_access_token',
+			'fpay_test_access_token',
 			'Access Token (teste)',
 			array( $this, 'field_test_access_token' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_store_name',
+			'fpay_store_name',
 			'Nome da loja',
 			array( $this, 'field_store_name' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_payment_methods',
+			'fpay_payment_methods',
 			'Formas de pagamento',
 			array( $this, 'field_payment_methods' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_max_installments',
+			'fpay_max_installments',
 			'Parcelamento no cartão',
 			array( $this, 'field_max_installments' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_cart_page',
+			'fpay_cart_page',
 			'Página do carrinho',
 			array( $this, 'field_cart_page' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 
 		add_settings_field(
-			'felipix_checkout_page',
+			'fpay_checkout_page',
 			'Página do checkout',
 			array( $this, 'field_checkout_page' ),
-			'felipix-settings',
-			'felipix_mp_section'
+			'fpay-settings',
+			'fpay_mp_section'
 		);
 	}
 
@@ -458,7 +458,7 @@ class FELIPIX_Settings {
 			);
 		}
 		echo '</select>';
-		echo '<p class="description">Escolha a página que contém o shortcode <code>[felipix_cart]</code>. É para onde o botão do carrinho leva.</p>';
+		echo '<p class="description">Escolha a página que contém o shortcode <code>[fpay_cart]</code>. É para onde o botão do carrinho leva.</p>';
 	}
 
 	/**
@@ -481,7 +481,7 @@ class FELIPIX_Settings {
 			);
 		}
 		echo '</select>';
-		echo '<p class="description">Escolha a página que contém o shortcode <code>[felipix_checkout]</code>. É para onde o botão "Finalizar compra" leva.</p>';
+		echo '<p class="description">Escolha a página que contém o shortcode <code>[fpay_checkout]</code>. É para onde o botão "Finalizar compra" leva.</p>';
 	}
 
 	/**
@@ -503,7 +503,7 @@ class FELIPIX_Settings {
 		$payment_methods          = isset( $input['payment_methods'] ) && is_array( $input['payment_methods'] ) ? array_map( 'sanitize_key', wp_unslash( $input['payment_methods'] ) ) : array();
 		$out['payment_methods']   = array_values( array_intersect( $allowed_methods, $payment_methods ) );
 		if ( empty( $out['payment_methods'] ) ) {
-			add_settings_error( self::OPTION, 'felipix_payment_methods', 'Selecione pelo menos uma forma de pagamento.' );
+			add_settings_error( self::OPTION, 'fpay_payment_methods', 'Selecione pelo menos uma forma de pagamento.' );
 			$out['payment_methods'] = array( 'pix' );
 		}
 		$out['max_installments']  = isset( $input['max_installments'] ) ? max( 1, min( 24, absint( $input['max_installments'] ) ) ) : 12;
@@ -529,7 +529,7 @@ class FELIPIX_Settings {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Você não tem permissão para limpar o cache.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
-		check_admin_referer( 'felipix_clear_cache' );
+		check_admin_referer( 'fpay_clear_cache' );
 
 		wp_cache_flush();
 
@@ -551,8 +551,8 @@ class FELIPIX_Settings {
 		do_action( 'wpfc_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Action supplied by WP Fastest Cache.
 		do_action( 'cache_enabler_clear_complete_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Action supplied by Cache Enabler.
 
-		update_option( 'felipix_cache_revision', (string) time() );
-		wp_safe_redirect( add_query_arg( array( 'felipix_cache_cleared' => '1', '_felipix_notice' => wp_create_nonce( 'felipix_cache_cleared_notice' ) ), admin_url( 'admin.php?page=felipix-settings' ) ) );
+		update_option( 'fpay_cache_revision', (string) time() );
+		wp_safe_redirect( add_query_arg( array( 'fpay_cache_cleared' => '1', '_fpay_notice' => wp_create_nonce( 'fpay_cache_cleared_notice' ) ), admin_url( 'admin.php?page=fpay-settings' ) ) );
 		exit;
 	}
 
@@ -562,7 +562,7 @@ class FELIPIX_Settings {
 	 * @return void
 	 */
 	public function cache_clear_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['felipix_cache_cleared'], $_GET['_felipix_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_cache_cleared_notice' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['fpay_cache_cleared'], $_GET['_fpay_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_cache_cleared_notice' ) ) {
 			return;
 		}
 		echo '<div class="notice notice-success is-dismissible"><p>Cache do WordPress e dos plugins compatíveis foi limpo. Se você usa Cloudflare ou outra CDN, limpe também o cache no painel desse serviço.</p></div>';
@@ -578,13 +578,13 @@ class FELIPIX_Settings {
 			return;
 		}
 
-		$conflicts = get_option( 'felipix_page_conflicts', array() );
+		$conflicts = get_option( 'fpay_page_conflicts', array() );
 		if ( ! is_array( $conflicts ) || empty( $conflicts ) ) {
 			return;
 		}
 
 		$slugs = array_map( 'sanitize_title', array_values( $conflicts ) );
-		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( 'O plugin preservou páginas existentes que usam os slugs: %s. Para evitar perda de conteúdo, as páginas novas do plugin foram criadas com o prefixo felipix-.', implode( ', ', $slugs ) ) ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( 'O plugin preservou páginas existentes que usam os slugs: %s. Para evitar perda de conteúdo, as páginas novas do plugin foram criadas com o prefixo fpay-.', implode( ', ', $slugs ) ) ) . '</p></div>';
 	}
 
 	/**
@@ -601,22 +601,22 @@ class FELIPIX_Settings {
 			<h1>Felipenor PIX Checkout</h1>
 			<p>
 				Receba pagamentos via PIX de forma leve. Créditos:
-				<a href="<?php echo esc_url( FELIPIX_AUTHOR_URI ); ?>" target="_blank" rel="noopener"><strong><?php echo esc_html( FELIPIX_AUTHOR ); ?></strong></a>.
+				<a href="<?php echo esc_url( FPAY_AUTHOR_URI ); ?>" target="_blank" rel="noopener"><strong><?php echo esc_html( FPAY_AUTHOR ); ?></strong></a>.
 			</p>
 			<?php if ( get_option( 'users_can_register' ) ) : ?>
 				<div class="notice notice-success inline"><p><strong>Cadastro de clientes está ativado.</strong> Os clientes podem criar uma conta no Checkout e na Área do Cliente para acompanhar pedidos.</p></div>
 			<?php else : ?>
 				<div class="notice notice-warning inline"><p><strong>Ative o cadastro de clientes para permitir contas e acompanhamento de pedidos.</strong> Acesse <a href="<?php echo esc_url( admin_url( 'options-general.php' ) ); ?>">Configurações gerais</a>, marque <strong>"Qualquer pessoa pode se registrar"</strong> em <strong>Membros</strong> e salve as alterações.</p></div>
 			<?php endif; ?>
-			<?php $portal_page_id = (int) get_option( 'felipix_page_customer_portal_fresh' ); ?>
+			<?php $portal_page_id = (int) get_option( 'fpay_page_customer_portal_fresh' ); ?>
 			<?php if ( $portal_page_id ) : ?>
 				<div class="notice notice-info inline"><p><strong>Portal atual do cliente:</strong> <a href="<?php echo esc_url( get_permalink( $portal_page_id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( get_permalink( $portal_page_id ) ); ?></a>. Use esta URL no menu do site; ela substitui a antiga Área do Cliente.</p></div>
 			<?php endif; ?>
 
 			<form action="options.php" method="post">
 				<?php
-				settings_fields( 'felipix_settings_group' );
-				do_settings_sections( 'felipix-settings' );
+				settings_fields( 'fpay_settings_group' );
+				do_settings_sections( 'fpay-settings' );
 				submit_button( 'Salvar configurações' );
 				?>
 			</form>
@@ -625,8 +625,8 @@ class FELIPIX_Settings {
 			<h2>Limpar cache</h2>
 			<p>Use esta opção depois de atualizar o plugin ou quando visitantes estiverem vendo uma versão antiga da Loja, do Checkout ou da Área do Cliente.</p>
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
-				<input type="hidden" name="action" value="felipix_clear_cache" />
-				<?php wp_nonce_field( 'felipix_clear_cache' ); ?>
+				<input type="hidden" name="action" value="fpay_clear_cache" />
+				<?php wp_nonce_field( 'fpay_clear_cache' ); ?>
 				<?php submit_button( 'Limpar caches agora', 'secondary', 'submit', false ); ?>
 			</form>
 			<p class="description">Limpa o cache interno do WordPress e dos plugins compatíveis. Se houver Cloudflare, hospedagem com cache ou outra CDN, entre no painel desse serviço e faça a limpeza lá também.</p>
@@ -638,11 +638,11 @@ class FELIPIX_Settings {
 				<li>Informe suas credenciais do Mercado Pago acima e clique em <strong>Salvar configurações</strong>.</li>
 				<li>Para permitir que clientes criem conta e acompanhem pedidos, abra <a href="<?php echo esc_url( admin_url( 'options-general.php' ) ); ?>"><strong>Configurações gerais</strong></a>, marque <strong>"Qualquer pessoa pode se registrar"</strong> em <strong>Membros</strong> e salve as alterações.</li>
 				<li>Crie seus produtos em <strong>Produtos PIX</strong> (menu lateral) e defina preço, imagens (galeria), resumo e estoque.</li>
-				<li>A <strong>Loja</strong> (<code>[felipix_products]</code>) já exibe os produtos com o botão "Adicionar ao carrinho".</li>
-				<li>O <strong>Carrinho</strong> (<code>[felipix_cart]</code>) lista os itens e leva ao <strong>Checkout</strong> (<code>[felipix_checkout]</code>), onde o cliente preenche os dados e gera o QR Code PIX.</li>
-				<li>O <strong>Portal do Cliente</strong> (<code>[felipix_portal_cliente]</code>) permite criar uma conta, entrar e acompanhar os pedidos vinculados. O plugin não usa SMTP nem códigos por e-mail.</li>
+				<li>A <strong>Loja</strong> (<code>[fpay_products]</code>) já exibe os produtos com o botão "Adicionar ao carrinho".</li>
+				<li>O <strong>Carrinho</strong> (<code>[fpay_cart]</code>) lista os itens e leva ao <strong>Checkout</strong> (<code>[fpay_checkout]</code>), onde o cliente preenche os dados e gera o QR Code PIX.</li>
+				<li>O <strong>Portal do Cliente</strong> (<code>[fpay_portal_cliente]</code>) permite criar uma conta, entrar e acompanhar os pedidos vinculados. O plugin não usa SMTP nem códigos por e-mail.</li>
 				<li>Em <strong>Formulários Personalizados</strong> você adiciona campos extras ao checkout (ex.: observação, tamanho, cor).</li>
-				<li>Opcional: use <code>[felipix_checkout id="123"]</code> para exibir um único produto com checkout direto.</li>
+				<li>Opcional: use <code>[fpay_checkout id="123"]</code> para exibir um único produto com checkout direto.</li>
 			</ol>
 		</div>
 		<?php
@@ -652,20 +652,20 @@ class FELIPIX_Settings {
 	public function render_pages_page() {
 		if ( ! current_user_can( 'manage_options' ) ) { return; }
 		$pages = $this->plugin_pages(); $settings = self::all(); $privacy_id = $this->privacy_page_id();
-		$notice_is_valid = isset( $_GET['_felipix_notice'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_pages_notice' );
+		$notice_is_valid = isset( $_GET['_fpay_notice'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_pages_notice' );
 		?>
 		<div class="wrap"><h1>Páginas e Privacidade</h1>
-		<p>O plugin cria páginas próprias com slug <code>felipix-</code>. Ele nunca substitui, publica ou altera páginas existentes do site, incluindo páginas do BuddyPress.</p>
+		<p>O plugin cria páginas próprias com slug <code>fpay-</code>. Ele nunca substitui, publica ou altera páginas existentes do site, incluindo páginas do BuddyPress.</p>
 		<?php if ( $notice_is_valid && ( isset( $_GET['created'] ) || isset( $_GET['privacy_created'] ) ) ) : ?><div class="notice notice-success"><p>Página criada com sucesso. Você pode editá-la normalmente no WordPress.</p></div><?php endif; ?>
 		<?php if ( $notice_is_valid && isset( $_GET['privacy_updated'] ) ) : ?><div class="notice notice-success"><p>O modelo completo foi aplicado. Você pode personalizar o texto no editor da página.</p></div><?php endif; ?>
 		<table class="widefat striped"><thead><tr><th>Função</th><th>Shortcode</th><th>Página selecionada</th><th>Criar nova</th></tr></thead><tbody>
 		<?php foreach ( $pages as $key => $page ) : $selected = isset( $settings[ $page['setting'] ] ) ? absint( $settings[ $page['setting'] ] ) : 0; $field_name = self::OPTION . '[' . sanitize_key( $page['setting'] ) . ']'; $available_pages = get_pages(); ?>
 		<tr><td><strong><?php echo esc_html( $page['title'] ); ?></strong></td><td><code><?php echo esc_html( $page['shortcode'] ); ?></code></td><td>
-		<form method="post" action="options.php"><?php settings_fields( 'felipix_settings_group' ); ?><input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[page_update_only]" value="1" /><select name="<?php echo esc_attr( $field_name ); ?>"><option value="0">— Nenhuma —</option><?php foreach ( $available_pages as $available_page ) : ?><option value="<?php echo esc_attr( (string) $available_page->ID ); ?>"<?php echo selected( $selected, $available_page->ID, false ); ?>><?php echo esc_html( $available_page->post_title ); ?></option><?php endforeach; ?></select><button class="button" type="submit">Selecionar</button></form>
-		</td><td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="felipix_create_plugin_page" /><input type="hidden" name="page_key" value="<?php echo esc_attr( $key ); ?>" /><?php wp_nonce_field( 'felipix_create_plugin_page' ); ?><button class="button button-secondary">Criar página nova</button></form></td></tr>
+		<form method="post" action="options.php"><?php settings_fields( 'fpay_settings_group' ); ?><input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[page_update_only]" value="1" /><select name="<?php echo esc_attr( $field_name ); ?>"><option value="0">— Nenhuma —</option><?php foreach ( $available_pages as $available_page ) : ?><option value="<?php echo esc_attr( (string) $available_page->ID ); ?>"<?php echo selected( $selected, $available_page->ID, false ); ?>><?php echo esc_html( $available_page->post_title ); ?></option><?php endforeach; ?></select><button class="button" type="submit">Selecionar</button></form>
+		</td><td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="fpay_create_plugin_page" /><input type="hidden" name="page_key" value="<?php echo esc_attr( $key ); ?>" /><?php wp_nonce_field( 'fpay_create_plugin_page' ); ?><button class="button button-secondary">Criar página nova</button></form></td></tr>
 		<?php endforeach; ?></tbody></table>
 		<hr /><h2>Política de Privacidade</h2><p>Cria uma página editável explicando os dados tratados pela loja e pelo Mercado Pago.</p>
-		<?php if ( $privacy_id ) : ?><p><a class="button" href="<?php echo esc_url( get_edit_post_link( $privacy_id ) ); ?>">Editar Política de Privacidade</a> <a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( get_permalink( $privacy_id ) ); ?>">Ver página</a></p><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="felipix_apply_privacy_template" /><?php wp_nonce_field( 'felipix_apply_privacy_template' ); ?><button class="button button-secondary">Aplicar modelo completo à página</button> <span class="description">Substitui o conteúdo atual pelo novo modelo. Faça ajustes depois no editor da página.</span></form><?php else : ?><p class="description">A página anterior não existe mais. Você pode criar novamente o modelo completo abaixo.</p><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="felipix_create_privacy_page" /><?php wp_nonce_field( 'felipix_create_privacy_page' ); ?><button class="button button-primary">Criar página de Política de Privacidade</button></form><?php endif; ?>
+		<?php if ( $privacy_id ) : ?><p><a class="button" href="<?php echo esc_url( get_edit_post_link( $privacy_id ) ); ?>">Editar Política de Privacidade</a> <a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( get_permalink( $privacy_id ) ); ?>">Ver página</a></p><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="fpay_apply_privacy_template" /><?php wp_nonce_field( 'fpay_apply_privacy_template' ); ?><button class="button button-secondary">Aplicar modelo completo à página</button> <span class="description">Substitui o conteúdo atual pelo novo modelo. Faça ajustes depois no editor da página.</span></form><?php else : ?><p class="description">A página anterior não existe mais. Você pode criar novamente o modelo completo abaixo.</p><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="fpay_create_privacy_page" /><?php wp_nonce_field( 'fpay_create_privacy_page' ); ?><button class="button button-primary">Criar página de Política de Privacidade</button></form><?php endif; ?>
 		</div><?php
 	}
 
@@ -677,8 +677,8 @@ class FELIPIX_Settings {
 	 */
 	public function footer_credits( $text ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( $screen && false !== strpos( (string) $screen->id, 'felipix' ) ) {
-			return 'Feito com carinho por <a href="' . esc_url( FELIPIX_AUTHOR_URI ) . '" target="_blank" rel="noopener">' . esc_html( FELIPIX_AUTHOR ) . '</a>.';
+		if ( $screen && false !== strpos( (string) $screen->id, 'fpay' ) ) {
+			return 'Feito com carinho por <a href="' . esc_url( FPAY_AUTHOR_URI ) . '" target="_blank" rel="noopener">' . esc_html( FPAY_AUTHOR ) . '</a>.';
 		}
 		return $text;
 	}

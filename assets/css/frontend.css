@@ -1,6 +1,6 @@
 /* Felipenor PIX Mercado Pago - estilos públicos (leves) */
 
-.felipix-grid {
+.fpay-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 	gap: 24px;
@@ -8,15 +8,15 @@
 }
 
 /* Seleção de pagamento: isolada para evitar conflitos com o tema ativo. */
-.felipix-payment-methods{display:grid;gap:10px;margin:22px 0;padding:0;border:0}.felipix-payment-methods legend{margin-bottom:8px;font-weight:800;color:#173b4a}.felipix-payment-method{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #cfe1ea;border-radius:14px;background:#f8fcfe;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}.felipix-payment-method:hover{border-color:#009ee3;box-shadow:0 8px 18px rgb(0 105 150 / .1);transform:translateY(-1px)}.felipix-payment-method input{width:auto!important;margin:4px 0 0!important;accent-color:#009ee3}.felipix-payment-method span{display:grid;gap:3px}.felipix-payment-method small{color:#527080;line-height:1.45}.felipix-payment-method:has(input:checked){border-color:#009ee3;background:#eaf8fd;box-shadow:0 0 0 3px rgb(0 158 227 / .12)}
+.fpay-payment-methods{display:grid;gap:10px;margin:22px 0;padding:0;border:0}.fpay-payment-methods legend{margin-bottom:8px;font-weight:800;color:#173b4a}.fpay-payment-method{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #cfe1ea;border-radius:14px;background:#f8fcfe;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}.fpay-payment-method:hover{border-color:#009ee3;box-shadow:0 8px 18px rgb(0 105 150 / .1);transform:translateY(-1px)}.fpay-payment-method input{width:auto!important;margin:4px 0 0!important;accent-color:#009ee3}.fpay-payment-method span{display:grid;gap:3px}.fpay-payment-method small{color:#527080;line-height:1.45}.fpay-payment-method:has(input:checked){border-color:#009ee3;background:#eaf8fd;box-shadow:0 0 0 3px rgb(0 158 227 / .12)}
 
-.felipix-storefront {
+.fpay-storefront {
 	max-width: 1180px;
 	margin: 32px auto;
 	padding: 0 18px;
 }
 
-.felipix-storefront__hero {
+.fpay-storefront__hero {
 	position: relative;
 	overflow: hidden;
 	margin: 0 0 28px;
@@ -27,7 +27,7 @@
 	box-shadow: 0 18px 42px rgba(0, 94, 150, .24);
 }
 
-.felipix-storefront__hero::after {
+.fpay-storefront__hero::after {
 	position: absolute;
 	right: -70px;
 	bottom: -105px;
@@ -38,7 +38,7 @@
 	content: '';
 }
 
-.felipix-storefront__hero h2 {
+.fpay-storefront__hero h2 {
 	position: relative;
 	margin: 5px 0 8px;
 	color: #fff;
@@ -46,7 +46,7 @@
 	line-height: 1.1;
 }
 
-.felipix-storefront__hero p {
+.fpay-storefront__hero p {
 	position: relative;
 	max-width: 560px;
 	margin: 0;
@@ -54,7 +54,7 @@
 	opacity: .92;
 }
 
-.felipix-storefront__eyebrow {
+.fpay-storefront__eyebrow {
 	position: relative;
 	display: inline-block;
 	padding: 6px 10px;
@@ -66,7 +66,7 @@
 	text-transform: uppercase;
 }
 
-.felipix-storefront__tools {
+.fpay-storefront__tools {
 	display: flex;
 	align-items: end;
 	justify-content: space-between;
@@ -75,13 +75,13 @@
 }
 
 /* Alguns temas ocultam labels e campos de busca em conteúdo de página. */
-.felipix-storefront .felipix-storefront__tools {
+.fpay-storefront .fpay-storefront__tools {
 	display: flex !important;
 	visibility: visible !important;
 	opacity: 1 !important;
 }
 
-.felipix-storefront__search {
+.fpay-storefront__search {
 	display: block;
 	width: min(440px, 100%);
 	color: #385565;
@@ -89,7 +89,7 @@
 	font-weight: 700;
 }
 
-.felipix-storefront__search input {
+.fpay-storefront__search input {
 	box-sizing: border-box;
 	width: 100%;
 	margin-top: 6px;
@@ -101,30 +101,30 @@
 	font: inherit;
 }
 
-.felipix-storefront .felipix-storefront__search,
-.felipix-storefront .felipix-storefront__search input {
+.fpay-storefront .fpay-storefront__search,
+.fpay-storefront .fpay-storefront__search input {
 	display: block !important;
 	visibility: visible !important;
 	opacity: 1 !important;
 }
 
-.felipix-storefront__search input:focus {
+.fpay-storefront__search input:focus {
 	border-color: #008bcf;
 	outline: 3px solid rgba(0, 139, 207, .13);
 }
 
-.felipix-storefront__count {
+.fpay-storefront__count {
 	margin: 0 0 12px;
 	color: #527080;
 	font-size: .88rem;
 }
 
-.felipix-grid--single {
+.fpay-grid--single {
 	grid-template-columns: 1fr;
 	max-width: 640px;
 }
 
-.felipix-card {
+.fpay-card {
 	position: relative;
 	overflow: hidden;
 	background: #fff;
@@ -137,13 +137,13 @@
 	transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.felipix-card:hover {
+.fpay-card:hover {
 	transform: translateY(-4px);
 	box-shadow: 0 16px 30px rgba(11, 43, 74, .13);
 }
 
 /* Slider de imagens */
-.felipix-slider {
+.fpay-slider {
 	position: relative;
 	overflow: hidden;
 	border-radius: 13px;
@@ -151,13 +151,13 @@
 	background: #f4f4f4;
 }
 
-.felipix-slider__track {
+.fpay-slider__track {
 	position: relative;
 	width: 100%;
 	padding-top: 75%;
 }
 
-.felipix-slider__img {
+.fpay-slider__img {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -168,11 +168,11 @@
 	transition: opacity .35s ease;
 }
 
-.felipix-slider__img.is-active {
+.fpay-slider__img.is-active {
 	opacity: 1;
 }
 
-.felipix-slider__nav {
+.fpay-slider__nav {
 	position: absolute;
 	top: 50%;
 	transform: translateY(-50%);
@@ -188,14 +188,14 @@
 	padding: 0;
 }
 
-.felipix-slider__nav:hover {
+.fpay-slider__nav:hover {
 	background: rgba(0, 0, 0, .7);
 }
 
-.felipix-slider__nav--prev { left: 8px; }
-.felipix-slider__nav--next { right: 8px; }
+.fpay-slider__nav--prev { left: 8px; }
+.fpay-slider__nav--next { right: 8px; }
 
-.felipix-slider__dots {
+.fpay-slider__dots {
 	position: absolute;
 	bottom: 8px;
 	left: 0;
@@ -205,7 +205,7 @@
 	gap: 6px;
 }
 
-.felipix-slider__dot {
+.fpay-slider__dot {
 	width: 8px;
 	height: 8px;
 	border: 0;
@@ -215,17 +215,17 @@
 	padding: 0;
 }
 
-.felipix-slider__dot.is-active {
+.fpay-slider__dot.is-active {
 	background: #fff;
 }
 
-.felipix-card__title {
+.fpay-card__title {
 	margin: 4px 0 8px;
 	font-size: 1.1rem;
 	line-height: 1.3;
 }
 
-.felipix-card__desc {
+.fpay-card__desc {
 	color: #666;
 	font-size: .85rem;
 	margin-bottom: 12px;
@@ -237,25 +237,25 @@
 	overflow-wrap: anywhere;
 }
 
-.felipix-card__content {
+.fpay-card__content {
 	font-size: .9rem;
 	color: #444;
 	margin-bottom: 12px;
 }
 
-.felipix-card__content img {
+.fpay-card__content img {
 	max-width: 100%;
 	height: auto;
 }
 
-.felipix-card__price {
+.fpay-card__price {
 	font-size: 1.38rem;
 	font-weight: 800;
 	color: #006eaa;
 	margin: 4px 0 10px;
 }
 
-.felipix-card__old-price {
+.fpay-card__old-price {
 	display: block;
 	color: #7b8794;
 	font-size: .82rem;
@@ -263,11 +263,11 @@
 	text-decoration: line-through;
 }
 
-.felipix-card__current-price {
+.fpay-card__current-price {
 	display: block;
 }
 
-.felipix-card__saving {
+.fpay-card__saving {
 	display: inline-block;
 	margin: -4px 0 10px;
 	padding: 4px 8px;
@@ -278,7 +278,7 @@
 	font-weight: 700;
 }
 
-.felipix-card__installments {
+.fpay-card__installments {
 	margin: -2px 0 12px;
 	padding: 10px;
 	border: 1px solid #c9e8f4;
@@ -288,13 +288,13 @@
 	font-size: .82rem;
 }
 
-.felipix-card__installments-label {
+.fpay-card__installments-label {
 	display: block;
 	margin-bottom: 3px;
 	font-weight: 800;
 }
 
-.felipix-card__installments select {
+.fpay-card__installments select {
 	width: 100%;
 	margin-top: 5px;
 	padding: 6px 8px;
@@ -304,14 +304,14 @@
 	color: #075f87;
 }
 
-.felipix-card__installments small {
+.fpay-card__installments small {
 	display: block;
 	margin-top: 6px;
 	color: #497286;
 	line-height: 1.35;
 }
 
-.felipix-card__type {
+.fpay-card__type {
 	display: inline-block;
 	font-size: .7rem;
 	font-weight: 700;
@@ -323,29 +323,29 @@
 	letter-spacing: .02em;
 }
 
-.felipix-card__type--physical {
+.fpay-card__type--physical {
 	background: #fde8d6;
 	color: #b35900;
 }
 
-.felipix-card__type--digital {
+.fpay-card__type--digital {
 	background: #d8f5e3;
 	color: #12703c;
 }
 
-.felipix-card__stock {
+.fpay-card__stock {
 	font-size: .78rem;
 	color: #7a7a7a;
 	margin-bottom: 8px;
 }
 
-.felipix-card__stock--out {
+.fpay-card__stock--out {
 	color: #c0392b;
 	font-weight: 600;
 }
 
 /* Seletor de quantidade */
-.felipix-qty {
+.fpay-qty {
 	display: inline-flex;
 	align-items: center;
 	border: 1px solid #d9d9d9;
@@ -355,7 +355,7 @@
 	width: fit-content;
 }
 
-.felipix-qty button {
+.fpay-qty button {
 	width: 34px;
 	height: 34px;
 	border: 0;
@@ -367,11 +367,11 @@
 	padding: 0;
 }
 
-.felipix-qty button:hover {
+.fpay-qty button:hover {
 	background: #e9e9e9;
 }
 
-.felipix-qty input {
+.fpay-qty input {
 	width: 46px;
 	height: 34px;
 	border: 0;
@@ -380,13 +380,13 @@
 	-moz-appearance: textfield;
 }
 
-.felipix-qty input::-webkit-outer-spin-button,
-.felipix-qty input::-webkit-inner-spin-button {
+.fpay-qty input::-webkit-outer-spin-button,
+.fpay-qty input::-webkit-inner-spin-button {
 	-webkit-appearance: none;
 	margin: 0;
 }
 
-.felipix-btn {
+.fpay-btn {
 	display: inline-block;
 	background: linear-gradient(135deg, #008bcf, #006fae);
 	color: #fff;
@@ -404,30 +404,30 @@
 	transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
 }
 
-.felipix-btn:hover {
+.fpay-btn:hover {
 	background: #0086c0;
 	color: #fff;
 	transform: translateY(-1px);
 	box-shadow: 0 10px 18px rgba(0, 123, 190, .25);
 }
 
-.felipix-btn:disabled {
+.fpay-btn:disabled {
 	opacity: .6;
 	cursor: not-allowed;
 }
 
-.felipix-empty {
+.fpay-empty {
 	color: #777;
 	font-style: italic;
 }
 
 /* Carrinho (página) */
-.felipix-cart {
+.fpay-cart {
 	max-width: 640px;
 	margin: 20px 0;
 }
 
-.felipix-cart--page {
+.fpay-cart--page {
 	box-sizing: border-box;
 	max-width: 860px;
 	margin: 36px auto;
@@ -439,9 +439,9 @@
 }
 
 /* Força a centralização mesmo quando o tema aplica alinhamento próprio aos blocos. */
-.entry-content .felipix-storefront,
-.wp-site-blocks .felipix-storefront,
-main .felipix-storefront {
+.entry-content .fpay-storefront,
+.wp-site-blocks .fpay-storefront,
+main .fpay-storefront {
 	box-sizing: border-box !important;
 	width: min(1180px, 100%) !important;
 	max-width: 1180px !important;
@@ -449,9 +449,9 @@ main .felipix-storefront {
 	margin-left: auto !important;
 }
 
-.entry-content .felipix-cart--page,
-.wp-site-blocks .felipix-cart--page,
-main .felipix-cart--page {
+.entry-content .fpay-cart--page,
+.wp-site-blocks .fpay-cart--page,
+main .fpay-cart--page {
 	box-sizing: border-box !important;
 	width: min(860px, calc(100% - 32px)) !important;
 	max-width: 860px !important;
@@ -459,9 +459,9 @@ main .felipix-cart--page {
 	float: none !important;
 }
 
-.entry-content .felipix-grid--single,
-.wp-site-blocks .felipix-grid--single,
-main .felipix-grid--single {
+.entry-content .fpay-grid--single,
+.wp-site-blocks .fpay-grid--single,
+main .fpay-grid--single {
 	box-sizing: border-box !important;
 	width: min(640px, calc(100% - 32px)) !important;
 	max-width: 640px !important;
@@ -469,13 +469,13 @@ main .felipix-grid--single {
 	margin-left: auto !important;
 }
 
-.felipix-cart--page .felipix-cart__title {
+.fpay-cart--page .fpay-cart__title {
 	margin-bottom: 22px;
 	font-size: clamp(1.45rem, 3vw, 2rem);
 }
 
 /* Checkout: centralização independente dos estilos aplicados pelo tema. */
-.felipix-checkout.felipix-cart--page {
+.fpay-checkout.fpay-cart--page {
 	display: block !important;
 	box-sizing: border-box !important;
 	width: min(860px, calc(100% - 32px)) !important;
@@ -486,7 +486,7 @@ main .felipix-grid--single {
 	align-self: center !important;
 }
 
-.felipix-checkout-template {
+.fpay-checkout-template {
 	box-sizing: border-box !important;
 	width: 100% !important;
 	max-width: none !important;
@@ -495,17 +495,17 @@ main .felipix-grid--single {
 	float: none !important;
 }
 
-.felipix-checkout-template__inner {
+.fpay-checkout-template__inner {
 	max-width: 1120px;
 	margin: 0 auto;
 }
 
-.felipix-checkout-template .felipix-checkout.felipix-cart--page {
+.fpay-checkout-template .fpay-checkout.fpay-cart--page {
 	margin: 0 auto !important;
 }
 
 /* Página própria: escapa de containers estreitos e sidebars impostos por alguns temas. */
-.felipix-plugin-page-template {
+.fpay-plugin-page-template {
 	position: relative !important;
 	left: 50% !important;
 	box-sizing: border-box !important;
@@ -518,7 +518,7 @@ main .felipix-grid--single {
 	clear: both !important;
 }
 
-.felipix-plugin-page-template__inner {
+.fpay-plugin-page-template__inner {
 	box-sizing: border-box !important;
 	display: flex !important;
 	justify-content: center !important;
@@ -527,36 +527,36 @@ main .felipix-grid--single {
 	margin: 0 auto !important;
 }
 
-.felipix-plugin-page-template .felipix-cart--page,
-.felipix-plugin-page-template .felipix-area {
+.fpay-plugin-page-template .fpay-cart--page,
+.fpay-plugin-page-template .fpay-area {
 	flex: 0 1 860px !important;
 	margin: 0 auto !important;
 }
 
-.felipix-plugin-page-template .felipix-area {
+.fpay-plugin-page-template .fpay-area {
 	max-width: 720px !important;
 }
 
 /* Tema com duas colunas: remove a sidebar e libera toda a largura somente no Checkout. */
-body.felipix-checkout-page #secondary,
-body.felipix-checkout-page .sidebar,
-body.felipix-checkout-page .widget-area,
-body.felipix-checkout-page aside {
+body.fpay-checkout-page #secondary,
+body.fpay-checkout-page .sidebar,
+body.fpay-checkout-page .widget-area,
+body.fpay-checkout-page aside {
 	display: none !important;
 }
 
-body.felipix-customer-area-page #secondary,
-body.felipix-customer-area-page .sidebar,
-body.felipix-customer-area-page .widget-area,
-body.felipix-customer-area-page aside {
+body.fpay-customer-area-page #secondary,
+body.fpay-customer-area-page .sidebar,
+body.fpay-customer-area-page .widget-area,
+body.fpay-customer-area-page aside {
 	display: none !important;
 }
 
-body.felipix-checkout-page #primary,
-body.felipix-checkout-page .content-area,
-body.felipix-checkout-page .site-content,
-body.felipix-checkout-page .site-main,
-body.felipix-checkout-page main {
+body.fpay-checkout-page #primary,
+body.fpay-checkout-page .content-area,
+body.fpay-checkout-page .site-content,
+body.fpay-checkout-page .site-main,
+body.fpay-checkout-page main {
 	box-sizing: border-box !important;
 	width: 100% !important;
 	max-width: none !important;
@@ -565,11 +565,11 @@ body.felipix-checkout-page main {
 	float: none !important;
 }
 
-.felipix-cart__title {
+.fpay-cart__title {
 	margin: 0 0 14px;
 }
 
-.felipix-cart__row {
+.fpay-cart__row {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -577,7 +577,7 @@ body.felipix-checkout-page main {
 	border-bottom: 1px solid #eee;
 }
 
-.felipix-cart__thumb {
+.fpay-cart__thumb {
 	width: 56px;
 	height: 56px;
 	flex: 0 0 56px;
@@ -586,38 +586,38 @@ body.felipix-checkout-page main {
 	background: #f4f4f4;
 }
 
-.felipix-cart__thumb img {
+.fpay-cart__thumb img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	display: block;
 }
 
-.felipix-cart__info {
+.fpay-cart__info {
 	flex: 1;
 }
 
-.felipix-cart__name {
+.fpay-cart__name {
 	font-weight: 600;
 	font-size: .95rem;
 }
 
-.felipix-cart__price {
+.fpay-cart__price {
 	font-size: .8rem;
 	color: #777;
 }
 
-.felipix-cart__row .felipix-qty {
+.fpay-cart__row .fpay-qty {
 	margin-bottom: 0;
 }
 
-.felipix-cart__sub {
+.fpay-cart__sub {
 	font-weight: 700;
 	color: #009ee3;
 	white-space: nowrap;
 }
 
-.felipix-cart__remove {
+.fpay-cart__remove {
 	border: 0;
 	background: transparent;
 	color: #c0392b;
@@ -627,28 +627,28 @@ body.felipix-checkout-page main {
 	padding: 0 4px;
 }
 
-.felipix-cart__total {
+.fpay-cart__total {
 	font-size: 1.2rem;
 	font-weight: 700;
 	margin: 16px 0;
 }
 
-.felipix-cart__footer {
+.fpay-cart__footer {
 	border-top: 2px solid #eee;
 	padding-top: 12px;
 }
 
 /* Formulários */
-.felipix-form label {
+.fpay-form label {
 	display: block;
 	font-size: .85rem;
 	font-weight: 600;
 	margin: 12px 0 4px;
 }
 
-.felipix-form input,
-.felipix-form textarea,
-.felipix-form select {
+.fpay-form input,
+.fpay-form textarea,
+.fpay-form select {
 	width: 100%;
 	padding: 10px 12px;
 	border: 1px solid #ccc;
@@ -658,19 +658,19 @@ body.felipix-checkout-page main {
 	font-family: inherit;
 }
 
-.felipix-form input:focus,
-.felipix-form textarea:focus,
-.felipix-form select:focus {
+.fpay-form input:focus,
+.fpay-form textarea:focus,
+.fpay-form select:focus {
 	outline: none;
 	border-color: #009ee3;
 }
 
-.felipix-form .felipix-btn {
+.fpay-form .fpay-btn {
 	margin-top: 14px;
 }
 
 /* Campos personalizados do checkout */
-.felipix-cf-checkbox {
+.fpay-cf-checkbox {
 	display: flex !important;
 	align-items: center;
 	gap: 8px;
@@ -678,19 +678,19 @@ body.felipix-checkout-page main {
 	font-weight: 400 !important;
 }
 
-.felipix-cf-checkbox input {
+.fpay-cf-checkbox input {
 	width: auto;
 }
 
 /* Endereço de entrega (produtos físicos) */
-.felipix-shipping {
+.fpay-shipping {
 	margin-top: 18px;
 	padding-top: 16px;
 	border-top: 1px dashed #ddd;
 }
 
-.felipix-account-create,
-.felipix-account-register {
+.fpay-account-create,
+.fpay-account-register {
 	margin-top: 20px;
 	padding: 17px;
 	border: 1px solid #cfe7f2;
@@ -698,54 +698,54 @@ body.felipix-checkout-page main {
 	background: #f4fbfe;
 }
 
-.felipix-account-create h4,
-.felipix-account-register h4 {
+.fpay-account-create h4,
+.fpay-account-register h4 {
 	margin: 0 0 5px;
 	color: #143c55;
 }
 
-.felipix-account-create p,
-.felipix-account-register p {
+.fpay-account-create p,
+.fpay-account-register p {
 	margin: 0 0 8px;
 	color: #527080;
 	font-size: .87rem;
 }
 
-.felipix-shipping[hidden] {
+.fpay-shipping[hidden] {
 	display: none !important;
 }
 
-.felipix-shipping__title {
+.fpay-shipping__title {
 	margin: 0 0 10px;
 	font-size: 1rem;
 }
 
-.felipix-shipping__row {
+.fpay-shipping__row {
 	display: flex;
 	gap: 12px;
 }
 
-.felipix-shipping__row > div {
+.fpay-shipping__row > div {
 	flex: 1;
 }
 
 /* Área do Cliente */
-.felipix-area {
+.fpay-area {
 	max-width: 640px;
 	margin: 20px 0;
 }
 
-.felipix-area__title {
+.fpay-area__title {
 	margin: 0 0 6px;
 }
 
-.felipix-area__hint {
+.fpay-area__hint {
 	color: #666;
 	font-size: .9rem;
 	margin: 0 0 8px;
 }
 
-.felipix-area__account-note {
+.fpay-area__account-note {
 	padding: 10px 12px;
 	border-left: 3px solid #009ee3;
 	background: #eef8fc;
@@ -753,13 +753,13 @@ body.felipix-checkout-page main {
 	font-size: .88rem;
 }
 
-.felipix-area__account-note a,
-.felipix-area__account-link {
+.fpay-area__account-note a,
+.fpay-area__account-link {
 	color: #006eaa;
 	font-weight: 700;
 }
 
-.felipix-area--account {
+.fpay-area--account {
 	padding: 22px;
 	border: 1px solid #e6edf2;
 	border-radius: 16px;
@@ -767,11 +767,11 @@ body.felipix-checkout-page main {
 	box-shadow: 0 8px 22px rgba(11, 43, 74, .06);
 }
 
-.felipix-area__results {
+.fpay-area__results {
 	margin-top: 18px;
 }
 
-.felipix-area__order {
+.fpay-area__order {
 	border: 1px solid #e6e6e6;
 	border-radius: 10px;
 	padding: 12px 14px;
@@ -779,7 +779,7 @@ body.felipix-checkout-page main {
 	background: #fff;
 }
 
-.felipix-area__order-head {
+.fpay-area__order-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -787,7 +787,7 @@ body.felipix-checkout-page main {
 	margin-bottom: 6px;
 }
 
-.felipix-area__badge {
+.fpay-area__badge {
 	font-size: .72rem;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -799,18 +799,18 @@ body.felipix-checkout-page main {
 	white-space: nowrap;
 }
 
-.felipix-area__badge.is-paid {
+.fpay-area__badge.is-paid {
 	background: #d8f5e3;
 	color: #12703c;
 }
 
-.felipix-area__order-desc {
+.fpay-area__order-desc {
 	font-size: .9rem;
 	color: #444;
 	margin-bottom: 8px;
 }
 
-.felipix-area__order-meta {
+.fpay-area__order-meta {
 	display: flex;
 	justify-content: space-between;
 	gap: 8px;
@@ -818,26 +818,26 @@ body.felipix-checkout-page main {
 	color: #777;
 }
 
-.felipix-status {
+.fpay-status {
 	margin-top: 12px;
 	font-size: .9rem;
 	color: #555;
 	min-height: 20px;
 }
 
-.felipix-status--paid {
+.fpay-status--paid {
 	color: #128a3e;
 	font-weight: 700;
 }
 
-.felipix-status--error {
+.fpay-status--error {
 	color: #c0392b;
 	font-weight: 600;
 }
 
 /* Portal do Cliente */
-.felipix-customer-portal-template,
-.felipix-customer-login-template {
+.fpay-customer-portal-template,
+.fpay-customer-login-template {
 	left: auto !important;
 	right: auto !important;
 	transform: none !important;
@@ -852,8 +852,8 @@ body.felipix-checkout-page main {
 		#f5f9fb;
 }
 
-#felipix-customer-portal,
-#felipix-customer-login {
+#fpay-customer-portal,
+#fpay-customer-login {
 	box-sizing: border-box;
 	width: min(100%, 540px);
 	margin: 0 auto;
@@ -865,7 +865,7 @@ body.felipix-checkout-page main {
 	color: #183a4d;
 }
 
-.felipix-portal__brand {
+.fpay-portal__brand {
 	display: inline-flex;
 	align-items: center;
 	gap: 9px;
@@ -877,7 +877,7 @@ body.felipix-checkout-page main {
 	text-transform: uppercase;
 }
 
-.felipix-portal__mark {
+.fpay-portal__mark {
 	display: inline-grid;
 	width: 28px;
 	height: 28px;
@@ -888,23 +888,23 @@ body.felipix-checkout-page main {
 	box-shadow: 0 7px 14px rgba(0, 139, 207, .2);
 }
 
-#felipix-customer-portal .felipix-area__title,
-#felipix-customer-login .felipix-area__title {
+#fpay-customer-portal .fpay-area__title,
+#fpay-customer-login .fpay-area__title {
 	margin: 0 0 10px;
 	color: #10354b;
 	font-size: clamp(1.7rem, 4vw, 2.15rem);
 	line-height: 1.08;
 }
 
-#felipix-customer-portal .felipix-area__hint,
-#felipix-customer-login .felipix-area__hint {
+#fpay-customer-portal .fpay-area__hint,
+#fpay-customer-login .fpay-area__hint {
 	margin: 0 0 22px;
 	color: #597481;
 	font-size: .98rem;
 	line-height: 1.6;
 }
 
-#felipix-customer-portal .felipix-area__account-note {
+#fpay-customer-portal .fpay-area__account-note {
 	margin: 0 0 20px;
 	padding: 13px 15px;
 	border: 1px solid #cdebf4;
@@ -914,8 +914,8 @@ body.felipix-checkout-page main {
 	color: #315665;
 }
 
-#felipix-customer-portal .felipix-account-register,
-#felipix-customer-login .felipix-portal__form {
+#fpay-customer-portal .fpay-account-register,
+#fpay-customer-login .fpay-portal__form {
 	margin-top: 0;
 	padding: 22px;
 	border: 1px solid #e1edf2;
@@ -923,40 +923,40 @@ body.felipix-checkout-page main {
 	background: #fbfdfe;
 }
 
-#felipix-customer-portal .felipix-account-register h4 {
+#fpay-customer-portal .fpay-account-register h4 {
 	margin: 0 0 7px;
 	font-size: 1.05rem;
 	color: #163c52;
 }
 
-#felipix-customer-portal .felipix-account-register p {
+#fpay-customer-portal .fpay-account-register p {
 	margin-bottom: 16px;
 	line-height: 1.5;
 }
 
-#felipix-customer-portal .felipix-form label,
-#felipix-customer-login .felipix-form label {
+#fpay-customer-portal .fpay-form label,
+#fpay-customer-login .fpay-form label {
 	margin-top: 15px;
 	color: #365767;
 	font-size: .82rem;
 	font-weight: 750;
 }
 
-#felipix-customer-portal .felipix-form input,
-#felipix-customer-login .felipix-form input {
+#fpay-customer-portal .fpay-form input,
+#fpay-customer-login .fpay-form input {
 	min-height: 46px;
 	border-color: #cbdde5;
 	border-radius: 11px;
 	background: #fff;
 }
 
-#felipix-customer-portal .felipix-form input:focus,
-#felipix-customer-login .felipix-form input:focus {
+#fpay-customer-portal .fpay-form input:focus,
+#fpay-customer-login .fpay-form input:focus {
 	border-color: #008bcf;
 	box-shadow: 0 0 0 4px rgba(0, 139, 207, .12);
 }
 
-.felipix-portal__remember {
+.fpay-portal__remember {
 	display: flex !important;
 	align-items: center;
 	gap: 8px;
@@ -964,38 +964,38 @@ body.felipix-checkout-page main {
 	font-weight: 600 !important;
 }
 
-.felipix-portal__remember input {
+.fpay-portal__remember input {
 	width: auto !important;
 	min-height: auto !important;
 }
 
-#felipix-customer-portal .felipix-btn,
-#felipix-customer-login .felipix-btn {
+#fpay-customer-portal .fpay-btn,
+#fpay-customer-login .fpay-btn {
 	min-height: 48px;
 	margin-top: 20px;
 	border-radius: 12px;
 	font-size: .98rem;
 }
 
-.felipix-portal__footer {
+.fpay-portal__footer {
 	margin: 20px 0 0;
 	text-align: center;
 	color: #617c89;
 	font-size: .9rem;
 }
 
-.felipix-portal__footer a {
+.fpay-portal__footer a {
 	color: #007eae;
 	font-weight: 750;
 }
 
 /* QR Code */
-.felipix-qr {
+.fpay-qr {
 	text-align: center;
 	margin-top: 14px;
 }
 
-.felipix-qr img {
+.fpay-qr img {
 	width: 220px;
 	height: 220px;
 	max-width: 100%;
@@ -1004,13 +1004,13 @@ body.felipix-checkout-page main {
 	background: #fff;
 }
 
-.felipix-copy {
+.fpay-copy {
 	margin-top: 12px;
 	display: flex;
 	gap: 8px;
 }
 
-.felipix-copy input {
+.fpay-copy input {
 	flex: 1;
 	font-size: .75rem;
 	padding: 8px;
@@ -1019,7 +1019,7 @@ body.felipix-checkout-page main {
 	background: #f7f7f7;
 }
 
-.felipix-copy button {
+.fpay-copy button {
 	white-space: nowrap;
 	padding: 8px 12px;
 	border-radius: 8px;
@@ -1031,7 +1031,7 @@ body.felipix-checkout-page main {
 }
 
 /* Botão flutuante do carrinho */
-.felipix-cart-button {
+.fpay-cart-button {
 	position: fixed;
 	right: 18px;
 	bottom: 18px;
@@ -1050,41 +1050,41 @@ body.felipix-checkout-page main {
 	box-shadow: 0 6px 18px rgba(0, 158, 227, .4);
 }
 
-.felipix-cart-button[hidden] {
+.fpay-cart-button[hidden] {
 	display: none;
 }
 
-.felipix-cart-button:hover {
+.fpay-cart-button:hover {
 	background: #0086c0;
 }
 
 /* Carrinho rápido */
-.felipix-cart-drawer { position: fixed; inset: 0; z-index: 100001; pointer-events: none; }
-.felipix-cart-drawer.is-open { pointer-events: auto; }
-.felipix-cart-drawer__backdrop { position: absolute; inset: 0; border: 0; background: rgba(3, 20, 34, .5); opacity: 0; transition: opacity .25s ease; }
-.felipix-cart-drawer.is-open .felipix-cart-drawer__backdrop { opacity: 1; }
-.felipix-cart-drawer__panel { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: min(440px, 100%); height: 100%; padding: 24px; background: #fff; box-shadow: -18px 0 50px rgba(0, 0, 0, .18); transform: translateX(100%); transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
-.felipix-cart-drawer.is-open .felipix-cart-drawer__panel { transform: translateX(0); }
-.felipix-cart-drawer__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #e7edf1; }
-.felipix-cart-drawer__head span { color: #527080; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.felipix-cart-drawer__head h3 { margin: 4px 0 0; font-size: 1.4rem; }
-.felipix-cart-drawer__close { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f0f5f7; color: #183849; font-size: 26px; line-height: 1; cursor: pointer; }
-.felipix-cart-drawer__items { flex: 1; overflow-y: auto; padding: 8px 0; }
-.felipix-cart-drawer__row { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eef2f4; }
-.felipix-cart-drawer__image { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; background: #f1f5f6; }
-.felipix-cart-drawer__info { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.felipix-cart-drawer__info > span { color: #627580; font-size: .84rem; }
-.felipix-cart-drawer__controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; }
-.felipix-cart-drawer__controls button { border: 0; background: transparent; color: #b42318; font-size: .8rem; cursor: pointer; padding: 0; }
-.felipix-cart-drawer__empty { padding: 28px 0; color: #5d707a; text-align: center; }
-.felipix-cart-drawer__footer { padding-top: 18px; border-top: 1px solid #e7edf1; }
-.felipix-cart-drawer__total { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; font-size: 1rem; }
-.felipix-cart-drawer__total strong { font-size: 1.35rem; color: #006eaa; }
-.felipix-cart-drawer__link { display: block; margin-top: 14px; color: #006eaa; font-size: .9rem; font-weight: 700; text-align: center; text-decoration: none; }
-body.felipix-cart-open { overflow: hidden; }
+.fpay-cart-drawer { position: fixed; inset: 0; z-index: 100001; pointer-events: none; }
+.fpay-cart-drawer.is-open { pointer-events: auto; }
+.fpay-cart-drawer__backdrop { position: absolute; inset: 0; border: 0; background: rgba(3, 20, 34, .5); opacity: 0; transition: opacity .25s ease; }
+.fpay-cart-drawer.is-open .fpay-cart-drawer__backdrop { opacity: 1; }
+.fpay-cart-drawer__panel { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: min(440px, 100%); height: 100%; padding: 24px; background: #fff; box-shadow: -18px 0 50px rgba(0, 0, 0, .18); transform: translateX(100%); transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
+.fpay-cart-drawer.is-open .fpay-cart-drawer__panel { transform: translateX(0); }
+.fpay-cart-drawer__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #e7edf1; }
+.fpay-cart-drawer__head span { color: #527080; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fpay-cart-drawer__head h3 { margin: 4px 0 0; font-size: 1.4rem; }
+.fpay-cart-drawer__close { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f0f5f7; color: #183849; font-size: 26px; line-height: 1; cursor: pointer; }
+.fpay-cart-drawer__items { flex: 1; overflow-y: auto; padding: 8px 0; }
+.fpay-cart-drawer__row { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eef2f4; }
+.fpay-cart-drawer__image { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; background: #f1f5f6; }
+.fpay-cart-drawer__info { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.fpay-cart-drawer__info > span { color: #627580; font-size: .84rem; }
+.fpay-cart-drawer__controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; }
+.fpay-cart-drawer__controls button { border: 0; background: transparent; color: #b42318; font-size: .8rem; cursor: pointer; padding: 0; }
+.fpay-cart-drawer__empty { padding: 28px 0; color: #5d707a; text-align: center; }
+.fpay-cart-drawer__footer { padding-top: 18px; border-top: 1px solid #e7edf1; }
+.fpay-cart-drawer__total { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; font-size: 1rem; }
+.fpay-cart-drawer__total strong { font-size: 1.35rem; color: #006eaa; }
+.fpay-cart-drawer__link { display: block; margin-top: 14px; color: #006eaa; font-size: .9rem; font-weight: 700; text-align: center; text-decoration: none; }
+body.fpay-cart-open { overflow: hidden; }
 
 /* Toast */
-.felipix-toast {
+.fpay-toast {
 	position: fixed;
 	left: 50%;
 	bottom: 24px;
@@ -1101,71 +1101,71 @@ body.felipix-cart-open { overflow: hidden; }
 	max-width: 90vw;
 }
 
-.felipix-toast.is-hide {
+.fpay-toast.is-hide {
 	opacity: 0;
 }
 
-.felipix-toast a {
+.fpay-toast a {
 	color: #6cd4ff;
 	font-weight: 700;
 	margin-left: 6px;
 }
 
 /* Política de privacidade criada pelo plugin. */
-.felipix-privacy { max-width: 880px; margin: 42px auto; padding: 0 22px; color: #274755; }
-.felipix-privacy__hero { padding: 48px; border-radius: 24px; background: linear-gradient(135deg, #073b55, #057fa9); color: #fff; box-shadow: 0 18px 40px rgba(5,78,105,.2); }
-.felipix-privacy__hero h1 { margin: 8px 0 14px; color: #fff; font-size: clamp(2rem, 5vw, 3.25rem); }
-.felipix-privacy__hero p { max-width: 630px; margin: 0; font-size: 1.05rem; line-height: 1.65; }
-.felipix-privacy__eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .13em; }
-.felipix-privacy__summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; padding: 18px 20px; border: 1px solid #d2e5eb; border-radius: 14px; background: #f5fbfd; }
-.felipix-privacy__summary a { color: #007ba8; font-weight: 700; text-decoration: none; }
-.felipix-privacy section { margin: 18px 0; padding: 26px 30px; border: 1px solid #e2edf0; border-radius: 16px; background: #fff; box-shadow: 0 8px 18px rgba(16,53,75,.04); }
-.felipix-privacy h2 { margin-top: 0; color: #073b55; font-size: 1.3rem; }
-.felipix-privacy p, .felipix-privacy li { line-height: 1.7; }
-.felipix-privacy__footer { margin: 26px 0; padding: 20px; border-left: 4px solid #10a5a1; background: #eefaf9; }
+.fpay-privacy { max-width: 880px; margin: 42px auto; padding: 0 22px; color: #274755; }
+.fpay-privacy__hero { padding: 48px; border-radius: 24px; background: linear-gradient(135deg, #073b55, #057fa9); color: #fff; box-shadow: 0 18px 40px rgba(5,78,105,.2); }
+.fpay-privacy__hero h1 { margin: 8px 0 14px; color: #fff; font-size: clamp(2rem, 5vw, 3.25rem); }
+.fpay-privacy__hero p { max-width: 630px; margin: 0; font-size: 1.05rem; line-height: 1.65; }
+.fpay-privacy__eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .13em; }
+.fpay-privacy__summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; padding: 18px 20px; border: 1px solid #d2e5eb; border-radius: 14px; background: #f5fbfd; }
+.fpay-privacy__summary a { color: #007ba8; font-weight: 700; text-decoration: none; }
+.fpay-privacy section { margin: 18px 0; padding: 26px 30px; border: 1px solid #e2edf0; border-radius: 16px; background: #fff; box-shadow: 0 8px 18px rgba(16,53,75,.04); }
+.fpay-privacy h2 { margin-top: 0; color: #073b55; font-size: 1.3rem; }
+.fpay-privacy p, .fpay-privacy li { line-height: 1.7; }
+.fpay-privacy__footer { margin: 26px 0; padding: 20px; border-left: 4px solid #10a5a1; background: #eefaf9; }
 
 /* Páginas independentes de checkout e conta do cliente. */
-#felipix-fresh-page { box-sizing: border-box; width: 100%; max-width: none; min-height: 72vh; margin: 0; padding: 56px 18px; background: radial-gradient(circle at 12% 8%, rgba(23,184,154,.16), transparent 28rem), radial-gradient(circle at 88% 85%, rgba(0,139,207,.14), transparent 30rem), #f5f9fb; }
-#felipix-fresh-page *, .felipix-area--portal * { box-sizing: border-box; }
-.felipix-fresh-inner { width: min(100%, 920px); margin: 0 auto; }
-.felipix-fresh-inner .felipix-cart--page { width: min(100%, 860px); margin: 0 auto; }
-.felipix-customer-portal-template, .felipix-customer-login-template { position: relative; clear: both; width: 100%; max-width: none; min-height: 68vh; margin: 0; padding: 48px 18px; background: radial-gradient(circle at 15% 12%, rgba(23,184,154,.14), transparent 29rem), radial-gradient(circle at 90% 80%, rgba(0,139,207,.16), transparent 28rem), #f5f9fb; }
-.felipix-customer-portal-template > .felipix-plugin-page-template__inner, .felipix-customer-login-template > .felipix-plugin-page-template__inner { display: flex; justify-content: center; width: 100%; max-width: 1180px; margin: 0 auto; }
-#felipix-customer-portal, #felipix-customer-login, .felipix-area--portal { width: min(100%, 540px); margin: 32px auto; padding: clamp(28px, 5vw, 46px); border: 1px solid #cfe1ea; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15,64,88,.14); color: #183a4d; }
-.felipix-fresh-inner #felipix-customer-portal, .felipix-fresh-inner #felipix-customer-login, .felipix-fresh-inner .felipix-cart--page { margin: 0 auto; border: 1px solid #cfe1ea; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15,64,88,.14); }
-.felipix-portal__brand { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; color: #087b9d; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.felipix-portal__mark { display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: linear-gradient(135deg, #16b99b, #008bcf); color: #fff; }
-.felipix-area__title { margin: 0 0 10px; color: #10354b; font-size: clamp(1.7rem, 4vw, 2.15rem); line-height: 1.08; }
-.felipix-area__hint { margin: 0 0 22px; color: #597481; line-height: 1.6; }
-.felipix-area__account-note { margin: 0 0 20px; padding: 13px 15px; border: 1px solid #cdebf4; border-radius: 12px; background: #f0fbfe; color: #315665; }
-.felipix-account-register, .felipix-portal__form { margin-top: 18px; padding: 20px; border: 1px solid #dceaf0; border-radius: 16px; background: #f7fcfe; }
-.felipix-form label { display: block; margin: 14px 0 6px; color: #365767; font-size: .84rem; font-weight: 700; }
-.felipix-form input { display: block; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cbdde5; border-radius: 11px; background: #fff; }
-.felipix-area--portal .felipix-btn { display: block; width: 100%; min-height: 48px; margin-top: 20px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #008bcf, #006fae); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
-.felipix-area--portal .felipix-forgot-password { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; background: #f4bf24; color: #573d00; font-size: .9rem; font-weight: 800; text-align: center; text-decoration: none; }
-.felipix-portal__remember { display: flex; align-items: center; gap: 8px; margin: 17px 0 4px; }
-.felipix-portal__remember input { width: auto; min-height: auto; }
-.felipix-portal__footer { text-align: center; color: #617c89; }
-.felipix-portal__footer a, .felipix-area__account-note a { color: #007eae; font-weight: 750; }
+#fpay-fresh-page { box-sizing: border-box; width: 100%; max-width: none; min-height: 72vh; margin: 0; padding: 56px 18px; background: radial-gradient(circle at 12% 8%, rgba(23,184,154,.16), transparent 28rem), radial-gradient(circle at 88% 85%, rgba(0,139,207,.14), transparent 30rem), #f5f9fb; }
+#fpay-fresh-page *, .fpay-area--portal * { box-sizing: border-box; }
+.fpay-fresh-inner { width: min(100%, 920px); margin: 0 auto; }
+.fpay-fresh-inner .fpay-cart--page { width: min(100%, 860px); margin: 0 auto; }
+.fpay-customer-portal-template, .fpay-customer-login-template { position: relative; clear: both; width: 100%; max-width: none; min-height: 68vh; margin: 0; padding: 48px 18px; background: radial-gradient(circle at 15% 12%, rgba(23,184,154,.14), transparent 29rem), radial-gradient(circle at 90% 80%, rgba(0,139,207,.16), transparent 28rem), #f5f9fb; }
+.fpay-customer-portal-template > .fpay-plugin-page-template__inner, .fpay-customer-login-template > .fpay-plugin-page-template__inner { display: flex; justify-content: center; width: 100%; max-width: 1180px; margin: 0 auto; }
+#fpay-customer-portal, #fpay-customer-login, .fpay-area--portal { width: min(100%, 540px); margin: 32px auto; padding: clamp(28px, 5vw, 46px); border: 1px solid #cfe1ea; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15,64,88,.14); color: #183a4d; }
+.fpay-fresh-inner #fpay-customer-portal, .fpay-fresh-inner #fpay-customer-login, .fpay-fresh-inner .fpay-cart--page { margin: 0 auto; border: 1px solid #cfe1ea; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15,64,88,.14); }
+.fpay-portal__brand { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; color: #087b9d; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.fpay-portal__mark { display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: linear-gradient(135deg, #16b99b, #008bcf); color: #fff; }
+.fpay-area__title { margin: 0 0 10px; color: #10354b; font-size: clamp(1.7rem, 4vw, 2.15rem); line-height: 1.08; }
+.fpay-area__hint { margin: 0 0 22px; color: #597481; line-height: 1.6; }
+.fpay-area__account-note { margin: 0 0 20px; padding: 13px 15px; border: 1px solid #cdebf4; border-radius: 12px; background: #f0fbfe; color: #315665; }
+.fpay-account-register, .fpay-portal__form { margin-top: 18px; padding: 20px; border: 1px solid #dceaf0; border-radius: 16px; background: #f7fcfe; }
+.fpay-form label { display: block; margin: 14px 0 6px; color: #365767; font-size: .84rem; font-weight: 700; }
+.fpay-form input { display: block; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cbdde5; border-radius: 11px; background: #fff; }
+.fpay-area--portal .fpay-btn { display: block; width: 100%; min-height: 48px; margin-top: 20px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #008bcf, #006fae); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.fpay-area--portal .fpay-forgot-password { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; background: #f4bf24; color: #573d00; font-size: .9rem; font-weight: 800; text-align: center; text-decoration: none; }
+.fpay-portal__remember { display: flex; align-items: center; gap: 8px; margin: 17px 0 4px; }
+.fpay-portal__remember input { width: auto; min-height: auto; }
+.fpay-portal__footer { text-align: center; color: #617c89; }
+.fpay-portal__footer a, .fpay-area__account-note a { color: #007eae; font-weight: 750; }
 
 @media (max-width: 640px) {
-	.felipix-storefront { margin: 20px auto; padding: 0 12px; }
-	.felipix-storefront__hero { margin-bottom: 20px; border-radius: 16px; }
-	.felipix-storefront__tools { display: block; }
-	.felipix-storefront__search { width: 100%; }
-	.felipix-storefront__count { margin-top: 10px; }
-	.felipix-grid { grid-template-columns: 1fr; gap: 16px; }
-	.felipix-card:hover { transform: none; }
-	.felipix-cart-drawer__panel { padding: 18px; }
-	.entry-content .felipix-cart--page,
-	.wp-site-blocks .felipix-cart--page,
-	main .felipix-cart--page { width: calc(100% - 24px) !important; margin: 20px auto !important; padding: 20px !important; }
-	.felipix-checkout.felipix-cart--page { width: calc(100% - 24px) !important; margin: 20px auto !important; }
-	.felipix-cart__row { flex-wrap: wrap; }
-	.felipix-cart__info { min-width: calc(100% - 72px); }
-	.felipix-shipping__row { flex-direction: column; gap: 0; }
-	#felipix-fresh-page { padding: 28px 12px; }
-	#felipix-customer-portal, #felipix-customer-login, .felipix-area--portal { margin: 16px auto; padding: 24px; }
-	.felipix-privacy { margin: 24px auto; padding: 0 12px; }
-	.felipix-privacy__hero, .felipix-privacy section { padding: 26px 22px; }
+	.fpay-storefront { margin: 20px auto; padding: 0 12px; }
+	.fpay-storefront__hero { margin-bottom: 20px; border-radius: 16px; }
+	.fpay-storefront__tools { display: block; }
+	.fpay-storefront__search { width: 100%; }
+	.fpay-storefront__count { margin-top: 10px; }
+	.fpay-grid { grid-template-columns: 1fr; gap: 16px; }
+	.fpay-card:hover { transform: none; }
+	.fpay-cart-drawer__panel { padding: 18px; }
+	.entry-content .fpay-cart--page,
+	.wp-site-blocks .fpay-cart--page,
+	main .fpay-cart--page { width: calc(100% - 24px) !important; margin: 20px auto !important; padding: 20px !important; }
+	.fpay-checkout.fpay-cart--page { width: calc(100% - 24px) !important; margin: 20px auto !important; }
+	.fpay-cart__row { flex-wrap: wrap; }
+	.fpay-cart__info { min-width: calc(100% - 72px); }
+	.fpay-shipping__row { flex-direction: column; gap: 0; }
+	#fpay-fresh-page { padding: 28px 12px; }
+	#fpay-customer-portal, #fpay-customer-login, .fpay-area--portal { margin: 16px auto; padding: 24px; }
+	.fpay-privacy { margin: 24px auto; padding: 0 12px; }
+	.fpay-privacy__hero, .fpay-privacy section { padding: 26px 22px; }
 }

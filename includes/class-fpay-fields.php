@@ -12,14 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Armazena e normaliza os campos extras exibidos no formulário de checkout.
  */
-class FELIPIX_Fields {
+class FPAY_Fields {
 
 	/**
 	 * Nome da opção que guarda os campos.
 	 *
 	 * @var string
 	 */
-	const OPTION = 'felipix_checkout_fields';
+	const OPTION = 'fpay_checkout_fields';
 
 	/**
 	 * Tipos de campo disponíveis.

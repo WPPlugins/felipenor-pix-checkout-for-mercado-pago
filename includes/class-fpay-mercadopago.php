@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Encapsula as chamadas à API do Mercado Pago.
  */
-class FELIPIX_MercadoPago {
+class FPAY_MercadoPago {
 
 	/**
 	 * URL base da API.
@@ -28,9 +28,9 @@ class FELIPIX_MercadoPago {
 	 */
 	public static function access_token() {
 		if ( self::is_test_mode() ) {
-			return trim( (string) FELIPIX_Settings::get( 'test_access_token' ) );
+			return trim( (string) FPAY_Settings::get( 'test_access_token' ) );
 		}
-		return trim( (string) FELIPIX_Settings::get( 'access_token' ) );
+		return trim( (string) FPAY_Settings::get( 'access_token' ) );
 	}
 
 	/**
@@ -39,7 +39,7 @@ class FELIPIX_MercadoPago {
 	 * @return bool
 	 */
 	public static function is_test_mode() {
-		return (bool) FELIPIX_Settings::get( 'test_mode' );
+		return (bool) FPAY_Settings::get( 'test_mode' );
 	}
 
 	/**
@@ -49,7 +49,7 @@ class FELIPIX_MercadoPago {
 	 */
 	public static function enabled_payment_methods() {
 		$allowed = array( 'pix', 'credit_card', 'boleto' );
-		$methods = FELIPIX_Settings::get( 'payment_methods', array( 'pix' ) );
+		$methods = FPAY_Settings::get( 'payment_methods', array( 'pix' ) );
 		$methods = is_array( $methods ) ? array_map( 'sanitize_key', $methods ) : array( 'pix' );
 		return array_values( array_intersect( $allowed, $methods ) );
 	}
@@ -64,7 +64,7 @@ class FELIPIX_MercadoPago {
 	public static function create_checkout_preference( $args ) {
 		$method = isset( $args['payment_method'] ) ? sanitize_key( $args['payment_method'] ) : '';
 		if ( ! in_array( $method, array( 'credit_card', 'boleto' ), true ) || ! in_array( $method, self::enabled_payment_methods(), true ) ) {
-			return new WP_Error( 'felipix_payment_method_disabled', 'Esta forma de pagamento não está habilitada pela loja.' );
+			return new WP_Error( 'fpay_payment_method_disabled', 'Esta forma de pagamento não está habilitada pela loja.' );
 		}
 
 		$items = array();
@@ -78,7 +78,7 @@ class FELIPIX_MercadoPago {
 			);
 		}
 		if ( empty( $items ) ) {
-			return new WP_Error( 'felipix_empty_items', 'Não foi possível criar o pagamento sem produtos.' );
+			return new WP_Error( 'fpay_empty_items', 'Não foi possível criar o pagamento sem produtos.' );
 		}
 
 		$excluded_types = array();
@@ -92,9 +92,9 @@ class FELIPIX_MercadoPago {
 		$body = array(
 			'items'              => $items,
 			'external_reference' => sanitize_text_field( $args['external_ref'] ),
-			'statement_descriptor' => sanitize_text_field( substr( (string) FELIPIX_Settings::get( 'store_name' ), 0, 22 ) ),
+			'statement_descriptor' => sanitize_text_field( substr( (string) FPAY_Settings::get( 'store_name' ), 0, 22 ) ),
 			'payment_methods'    => array(
-				'installments'           => max( 1, min( 24, absint( FELIPIX_Settings::get( 'max_installments', 12 ) ) ) ),
+				'installments'           => max( 1, min( 24, absint( FPAY_Settings::get( 'max_installments', 12 ) ) ) ),
 				'excluded_payment_types' => $excluded_types,
 				'excluded_payment_methods' => $excluded_methods,
 			),
@@ -121,7 +121,7 @@ class FELIPIX_MercadoPago {
 	public static function request( $method, $path, $body = null, $headers = array() ) {
 		$token = self::access_token();
 		if ( '' === $token ) {
-			return new WP_Error( 'felipix_no_token', 'Access Token do Mercado Pago não configurado.' );
+			return new WP_Error( 'fpay_no_token', 'Access Token do Mercado Pago não configurado.' );
 		}
 
 		$args = array(
@@ -156,7 +156,7 @@ class FELIPIX_MercadoPago {
 			} elseif ( isset( $data['cause'][0]['description'] ) ) {
 				$message = $data['cause'][0]['description'];
 			}
-			return new WP_Error( 'felipix_api_error', $message, array( 'status' => $code, 'body' => $data ) );
+			return new WP_Error( 'fpay_api_error', $message, array( 'status' => $code, 'body' => $data ) );
 		}
 
 		return is_array( $data ) ? $data : array();

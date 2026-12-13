@@ -5,14 +5,14 @@
 (function () {
 	'use strict';
 
-	var cfg = window.FELIPIX_CFG;
+	var cfg = window.FPAY_CFG;
 	if (!cfg) {
 		return;
 	}
 	var i18n = cfg.i18n || {};
 	var timers = {};
-	var CART_KEY = 'felipix_cart';
-	var CART_COOKIE = 'felipix_cart_backup';
+	var CART_KEY = 'fpay_cart';
+	var CART_COOKIE = 'fpay_cart_backup';
 	var cartMemory = [];
 
 	function t(key, fallback) {
@@ -52,7 +52,7 @@
 		if (!node) {
 			return;
 		}
-		node.className = 'felipix-status' + (modifier ? ' felipix-status--' + modifier : '');
+		node.className = 'fpay-status' + (modifier ? ' fpay-status--' + modifier : '');
 		node.textContent = message;
 	}
 
@@ -146,7 +146,7 @@
 	 * ------------------------------------------------------------------ */
 
 	function toast(message) {
-		var node = create('div', 'felipix-toast', message + ' <a href="#">' + t('view_cart', 'Ver carrinho') + '</a>');
+		var node = create('div', 'fpay-toast', message + ' <a href="#">' + t('view_cart', 'Ver carrinho') + '</a>');
 		node.querySelector('a').addEventListener('click', function (event) {
 			event.preventDefault();
 			openCartDrawer();
@@ -179,34 +179,34 @@
 	}
 
 	function closeCartDrawer() {
-		var drawer = document.querySelector('[data-felipix-cart-drawer]');
+		var drawer = document.querySelector('[data-fpay-cart-drawer]');
 		if (!drawer) {
 			return;
 		}
 		drawer.classList.remove('is-open');
-		document.body.classList.remove('felipix-cart-open');
+		document.body.classList.remove('fpay-cart-open');
 	}
 
 	function ensureCartDrawer() {
-		var drawer = document.querySelector('[data-felipix-cart-drawer]');
+		var drawer = document.querySelector('[data-fpay-cart-drawer]');
 		if (drawer) {
 			return drawer;
 		}
 
-		drawer = create('div', 'felipix-cart-drawer');
-		drawer.setAttribute('data-felipix-cart-drawer', '');
+		drawer = create('div', 'fpay-cart-drawer');
+		drawer.setAttribute('data-fpay-cart-drawer', '');
 		drawer.innerHTML = '' +
-			'<button type="button" class="felipix-cart-drawer__backdrop" aria-label="Fechar carrinho"></button>' +
-			'<aside class="felipix-cart-drawer__panel" role="dialog" aria-modal="true" aria-label="Seu carrinho">' +
-				'<header class="felipix-cart-drawer__head"><div><span>Seu pedido</span><h3>Meu carrinho</h3></div><button type="button" class="felipix-cart-drawer__close" aria-label="Fechar carrinho">&times;</button></header>' +
-				'<div class="felipix-cart-drawer__items" data-felipix-drawer-items></div>' +
-				'<p class="felipix-cart-drawer__empty" data-felipix-drawer-empty hidden>Seu carrinho está vazio.</p>' +
-				'<footer class="felipix-cart-drawer__footer" data-felipix-drawer-footer hidden><div class="felipix-cart-drawer__total"><span>Total</span><strong data-felipix-drawer-total></strong></div><button type="button" class="felipix-btn" data-felipix-drawer-checkout>Finalizar compra</button><a class="felipix-cart-drawer__link" href="#" data-felipix-drawer-page>Ver carrinho completo</a></footer>' +
+			'<button type="button" class="fpay-cart-drawer__backdrop" aria-label="Fechar carrinho"></button>' +
+			'<aside class="fpay-cart-drawer__panel" role="dialog" aria-modal="true" aria-label="Seu carrinho">' +
+				'<header class="fpay-cart-drawer__head"><div><span>Seu pedido</span><h3>Meu carrinho</h3></div><button type="button" class="fpay-cart-drawer__close" aria-label="Fechar carrinho">&times;</button></header>' +
+				'<div class="fpay-cart-drawer__items" data-fpay-drawer-items></div>' +
+				'<p class="fpay-cart-drawer__empty" data-fpay-drawer-empty hidden>Seu carrinho está vazio.</p>' +
+				'<footer class="fpay-cart-drawer__footer" data-fpay-drawer-footer hidden><div class="fpay-cart-drawer__total"><span>Total</span><strong data-fpay-drawer-total></strong></div><button type="button" class="fpay-btn" data-fpay-drawer-checkout>Finalizar compra</button><a class="fpay-cart-drawer__link" href="#" data-fpay-drawer-page>Ver carrinho completo</a></footer>' +
 			'</aside>';
-		drawer.querySelector('.felipix-cart-drawer__backdrop').addEventListener('click', closeCartDrawer);
-		drawer.querySelector('.felipix-cart-drawer__close').addEventListener('click', closeCartDrawer);
-		drawer.querySelector('[data-felipix-drawer-checkout]').addEventListener('click', goToCheckout);
-		drawer.querySelector('[data-felipix-drawer-page]').addEventListener('click', function (event) {
+		drawer.querySelector('.fpay-cart-drawer__backdrop').addEventListener('click', closeCartDrawer);
+		drawer.querySelector('.fpay-cart-drawer__close').addEventListener('click', closeCartDrawer);
+		drawer.querySelector('[data-fpay-drawer-checkout]').addEventListener('click', goToCheckout);
+		drawer.querySelector('[data-fpay-drawer-page]').addEventListener('click', function (event) {
 			event.preventDefault();
 			goToCart();
 		});
@@ -223,14 +223,14 @@
 			var qty = parseInt(item.qty, 10) || 1;
 			var price = parseFloat(item.price || 0) || 0;
 			total += price * qty;
-			var row = create('article', 'felipix-cart-drawer__row');
+			var row = create('article', 'fpay-cart-drawer__row');
 			if (item.image) {
-				var image = create('img', 'felipix-cart-drawer__image');
+				var image = create('img', 'fpay-cart-drawer__image');
 				image.src = item.image;
 				image.alt = item.title || 'Produto';
 				row.appendChild(image);
 			}
-			var info = create('div', 'felipix-cart-drawer__info');
+			var info = create('div', 'fpay-cart-drawer__info');
 			info.appendChild(create('strong', '', item.title || 'Produto selecionado'));
 			info.appendChild(create('span', '', qty + ' x R$ ' + price.toFixed(2).replace('.', ',')));
 			row.appendChild(info);
@@ -243,10 +243,10 @@
 
 	function renderCartDrawer() {
 		var drawer = ensureCartDrawer();
-		var itemsBox = drawer.querySelector('[data-felipix-drawer-items]');
-		var emptyBox = drawer.querySelector('[data-felipix-drawer-empty]');
-		var footer = drawer.querySelector('[data-felipix-drawer-footer]');
-		var totalBox = drawer.querySelector('[data-felipix-drawer-total]');
+		var itemsBox = drawer.querySelector('[data-fpay-drawer-items]');
+		var emptyBox = drawer.querySelector('[data-fpay-drawer-empty]');
+		var footer = drawer.querySelector('[data-fpay-drawer-footer]');
+		var totalBox = drawer.querySelector('[data-fpay-drawer-total]');
 		var cart = getCart();
 
 		if (!cart.length) {
@@ -256,7 +256,7 @@
 			return;
 		}
 
-		post('felipix_cart_info', { items: JSON.stringify(cart) }).then(function (response) {
+		post('fpay_cart_info', { items: JSON.stringify(cart) }).then(function (response) {
 			var data = response && response.success ? response.data : null;
 			if (!data || data.empty || !data.items.length) {
 				// Não descarte um carrinho válido apenas porque a resposta AJAX foi
@@ -271,17 +271,17 @@
 			totalBox.textContent = 'R$ ' + data.total;
 			itemsBox.innerHTML = '';
 			data.items.forEach(function (item) {
-				var row = create('article', 'felipix-cart-drawer__row');
+				var row = create('article', 'fpay-cart-drawer__row');
 				if (item.image) {
-					var image = create('img', 'felipix-cart-drawer__image');
+					var image = create('img', 'fpay-cart-drawer__image');
 					image.src = item.image;
 					image.alt = item.title;
 					row.appendChild(image);
 				}
-				var info = create('div', 'felipix-cart-drawer__info');
+				var info = create('div', 'fpay-cart-drawer__info');
 				info.appendChild(create('strong', '', item.title));
 				info.appendChild(create('span', '', item.qty + ' x R$ ' + item.price));
-				var controls = create('div', 'felipix-cart-drawer__controls');
+				var controls = create('div', 'fpay-cart-drawer__controls');
 				var remove = create('button', '', 'Remover');
 				remove.type = 'button';
 				remove.addEventListener('click', function () {
@@ -303,26 +303,26 @@
 		var drawer = ensureCartDrawer();
 		renderCartDrawer();
 		drawer.classList.add('is-open');
-		document.body.classList.add('felipix-cart-open');
+		document.body.classList.add('fpay-cart-open');
 	}
 
 	function updateCartButton() {
-		var button = document.querySelector('[data-felipix-cart-button]');
+		var button = document.querySelector('[data-fpay-cart-button]');
 		if (!button) {
 			return;
 		}
 		var count = cartCount();
-		button.querySelector('[data-felipix-cart-count]').textContent = count;
+		button.querySelector('[data-fpay-cart-count]').textContent = count;
 		button.hidden = count <= 0;
 	}
 
 	function ensureCartButton() {
-		if (document.querySelector('[data-felipix-cart-button]')) {
+		if (document.querySelector('[data-fpay-cart-button]')) {
 			return;
 		}
-		var button = create('button', 'felipix-cart-button', '<span class="felipix-cart-button__icon">🛒</span> <span data-felipix-cart-count>0</span>');
+		var button = create('button', 'fpay-cart-button', '<span class="fpay-cart-button__icon">🛒</span> <span data-fpay-cart-count>0</span>');
 		button.type = 'button';
-		button.setAttribute('data-felipix-cart-button', '');
+		button.setAttribute('data-fpay-cart-button', '');
 		button.addEventListener('click', openCartDrawer);
 		document.body.appendChild(button);
 		updateCartButton();
@@ -333,14 +333,14 @@
 	 * ------------------------------------------------------------------ */
 
 	function initSliders(root) {
-		(root || document).querySelectorAll('[data-felipix-slider]').forEach(function (slider) {
-			if (slider.dataset.felipixReady) {
+		(root || document).querySelectorAll('[data-fpay-slider]').forEach(function (slider) {
+			if (slider.dataset.fpayReady) {
 				return;
 			}
-			slider.dataset.felipixReady = '1';
+			slider.dataset.fpayReady = '1';
 
-			var images = slider.querySelectorAll('.felipix-slider__img');
-			var dots = slider.querySelectorAll('.felipix-slider__dot');
+			var images = slider.querySelectorAll('.fpay-slider__img');
+			var dots = slider.querySelectorAll('.fpay-slider__dot');
 			if (images.length < 2) {
 				return;
 			}
@@ -372,10 +372,10 @@
 				}
 			}
 
-			slider.querySelectorAll('[data-felipix-slide]').forEach(function (button) {
+			slider.querySelectorAll('[data-fpay-slide]').forEach(function (button) {
 				button.addEventListener('click', function (event) {
 					event.preventDefault();
-					show(index + (button.getAttribute('data-felipix-slide') === 'next' ? 1 : -1));
+					show(index + (button.getAttribute('data-fpay-slide') === 'next' ? 1 : -1));
 					start();
 				});
 			});
@@ -383,7 +383,7 @@
 			dots.forEach(function (dot) {
 				dot.addEventListener('click', function (event) {
 					event.preventDefault();
-					show(parseInt(dot.getAttribute('data-felipix-dot'), 10));
+					show(parseInt(dot.getAttribute('data-fpay-dot'), 10));
 					start();
 				});
 			});
@@ -396,17 +396,17 @@
 	}
 
 	function initProductSearch() {
-		var input = document.querySelector('[data-felipix-product-search]');
+		var input = document.querySelector('[data-fpay-product-search]');
 		if (!input) {
 			return;
 		}
-		var count = document.querySelector('[data-felipix-product-count]');
-		var cards = Array.prototype.slice.call(document.querySelectorAll('[data-felipix-product-search-text]'));
+		var count = document.querySelector('[data-fpay-product-count]');
+		var cards = Array.prototype.slice.call(document.querySelectorAll('[data-fpay-product-search-text]'));
 		function filter() {
 			var term = (input.value || '').toLowerCase().trim();
 			var visible = 0;
 			cards.forEach(function (card) {
-				var match = !term || (card.getAttribute('data-felipix-product-search-text') || '').indexOf(term) !== -1;
+				var match = !term || (card.getAttribute('data-fpay-product-search-text') || '').indexOf(term) !== -1;
 				card.hidden = !match;
 				if (match) {
 					visible++;
@@ -439,21 +439,21 @@
 	document.addEventListener('click', function (event) {
 		var target = event.target;
 
-		if (target.closest && target.closest('[data-felipix-plus], [data-felipix-minus]')) {
+		if (target.closest && target.closest('[data-fpay-plus], [data-fpay-minus]')) {
 			event.preventDefault();
-			var button = target.closest('[data-felipix-plus], [data-felipix-minus]');
-			var input = button.parentNode.querySelector('[data-felipix-qty-input]');
+			var button = target.closest('[data-fpay-plus], [data-fpay-minus]');
+			var input = button.parentNode.querySelector('[data-fpay-qty-input]');
 			if (input) {
-				clampQty(input, button.hasAttribute('data-felipix-plus') ? 1 : -1);
+				clampQty(input, button.hasAttribute('data-fpay-plus') ? 1 : -1);
 			}
 			return;
 		}
 
-		var add = target.closest ? target.closest('[data-felipix-add]') : null;
+		var add = target.closest ? target.closest('[data-fpay-add]') : null;
 		if (add) {
 			event.preventDefault();
-			var card = add.closest('[data-felipix-product]');
-			var qtyInput = card ? card.querySelector('[data-felipix-qty-input]') : null;
+			var card = add.closest('[data-fpay-product]');
+			var qtyInput = card ? card.querySelector('[data-fpay-qty-input]') : null;
 			addToCart(add.getAttribute('data-id'), qtyInput ? qtyInput.value : 1, {
 				title: add.getAttribute('data-title') || '',
 				price: add.getAttribute('data-price') || '',
@@ -462,7 +462,7 @@
 			return;
 		}
 
-		var goCheckout = target.closest ? target.closest('[data-felipix-go-checkout]') : null;
+		var goCheckout = target.closest ? target.closest('[data-fpay-go-checkout]') : null;
 		if (goCheckout) {
 			event.preventDefault();
 			goToCheckout();
@@ -474,15 +474,15 @@
 	 * ------------------------------------------------------------------ */
 
 	function renderCartPage() {
-		var root = document.querySelector('[data-felipix-cart]');
+		var root = document.querySelector('[data-fpay-cart]');
 		if (!root) {
 			return;
 		}
 
-		var itemsBox = root.querySelector('[data-felipix-cart-items]');
-		var emptyBox = root.querySelector('[data-felipix-cart-empty]');
-		var footer = root.querySelector('[data-felipix-cart-footer]');
-		var totalBox = root.querySelector('[data-felipix-cart-total]');
+		var itemsBox = root.querySelector('[data-fpay-cart-items]');
+		var emptyBox = root.querySelector('[data-fpay-cart-empty]');
+		var footer = root.querySelector('[data-fpay-cart-footer]');
+		var totalBox = root.querySelector('[data-fpay-cart-total]');
 		var cart = getCart();
 
 		if (!cart.length) {
@@ -492,7 +492,7 @@
 			return;
 		}
 
-		post('felipix_cart_info', { items: JSON.stringify(cart) }).then(function (response) {
+		post('fpay_cart_info', { items: JSON.stringify(cart) }).then(function (response) {
 			var data = response && response.success ? response.data : null;
 			if (!data || data.empty || !data.items.length) {
 				itemsBox.innerHTML = '';
@@ -507,15 +507,15 @@
 			totalBox.textContent = 'R$ ' + data.total;
 			itemsBox.innerHTML = '';
 
-			var shippingBox = root.querySelector('[data-felipix-shipping]');
+			var shippingBox = root.querySelector('[data-fpay-shipping]');
 			if (shippingBox) {
 				shippingBox.hidden = !data.requires_address;
 			}
 
 			data.items.forEach(function (item) {
-				var row = create('div', 'felipix-cart__row');
+				var row = create('div', 'fpay-cart__row');
 
-				var thumb = create('div', 'felipix-cart__thumb');
+				var thumb = create('div', 'fpay-cart__thumb');
 				if (item.image) {
 					var img = create('img');
 					img.src = item.image;
@@ -523,11 +523,11 @@
 					thumb.appendChild(img);
 				}
 
-				var info = create('div', 'felipix-cart__info');
-				info.appendChild(create('div', 'felipix-cart__name', item.title));
-				info.appendChild(create('div', 'felipix-cart__price', 'R$ ' + item.price + ' un.'));
+				var info = create('div', 'fpay-cart__info');
+				info.appendChild(create('div', 'fpay-cart__name', item.title));
+				info.appendChild(create('div', 'fpay-cart__price', 'R$ ' + item.price + ' un.'));
 
-				var qty = create('div', 'felipix-qty');
+				var qty = create('div', 'fpay-qty');
 				var minus = create('button', '', '&minus;');
 				minus.type = 'button';
 				var input = create('input');
@@ -562,9 +562,9 @@
 				qty.appendChild(input);
 				qty.appendChild(plus);
 
-				var sub = create('div', 'felipix-cart__sub', 'R$ ' + item.subtotal);
+				var sub = create('div', 'fpay-cart__sub', 'R$ ' + item.subtotal);
 
-				var remove = create('button', 'felipix-cart__remove', '&times;');
+				var remove = create('button', 'fpay-cart__remove', '&times;');
 				remove.type = 'button';
 				remove.setAttribute('aria-label', t('remove', 'Remover'));
 				remove.addEventListener('click', function () {
@@ -593,7 +593,7 @@
 		var fields = [];
 		var missing = '';
 
-		form.querySelectorAll('[data-felipix-cf]').forEach(function (input) {
+		form.querySelectorAll('[data-fpay-cf]').forEach(function (input) {
 			var label = input.getAttribute('data-label') || '';
 			if (!label) {
 				return;
@@ -612,15 +612,15 @@
 	}
 
 	function initCartForm() {
-		var root = document.querySelector('[data-felipix-cart]');
+		var root = document.querySelector('[data-fpay-cart]');
 		if (!root) {
 			return;
 		}
-		var form = root.querySelector('[data-felipix-cart-form]');
-		var status = root.querySelector('[data-felipix-cart-status]');
-		var result = root.querySelector('[data-felipix-cart-result]');
-		var footer = root.querySelector('[data-felipix-cart-footer]');
-		var itemsBox = root.querySelector('[data-felipix-cart-items]');
+		var form = root.querySelector('[data-fpay-cart-form]');
+		var status = root.querySelector('[data-fpay-cart-status]');
+		var result = root.querySelector('[data-fpay-cart-result]');
+		var footer = root.querySelector('[data-fpay-cart-footer]');
+		var itemsBox = root.querySelector('[data-fpay-cart-items]');
 		if (!form) {
 			return;
 		}
@@ -639,7 +639,7 @@
 				return;
 			}
 
-			var shippingBox = form.querySelector('[data-felipix-shipping]');
+			var shippingBox = form.querySelector('[data-fpay-shipping]');
 			var needsShipping = shippingBox && !shippingBox.hidden;
 			var shipping = {};
 			if (needsShipping) {
@@ -676,7 +676,7 @@
 				});
 			}
 
-			post('felipix_create', payload).then(function (response) {
+			post('fpay_create', payload).then(function (response) {
 				if (!response || !response.success) {
 					var message = response && response.data && response.data.message
 						? response.data.message
@@ -691,7 +691,7 @@
 				}
 				itemsBox.innerHTML = '';
 				footer.hidden = true;
-				result.innerHTML = '<div class="felipix-status felipix-status--paid">' + t('expected', 'Valor a pagar') + ': R$ ' + response.data.amount + '</div>';
+				result.innerHTML = '<div class="fpay-status fpay-status--paid">' + t('expected', 'Valor a pagar') + ': R$ ' + response.data.amount + '</div>';
 				setCart([]);
 				renderQr(result, response.data);
 			}).catch(function () {
@@ -706,7 +706,7 @@
 
 	function renderQr(container, data) {
 		if (data.qr_code_base64) {
-			var qr = create('div', 'felipix-qr');
+			var qr = create('div', 'fpay-qr');
 			qr.appendChild(create('p', '', t('scan', 'Escaneie o QR Code:')));
 			var img = create('img');
 			img.alt = 'QR Code PIX';
@@ -718,7 +718,7 @@
 		}
 
 		if (data.qr_code) {
-			var copyRow = create('div', 'felipix-copy');
+			var copyRow = create('div', 'fpay-copy');
 			var codeInput = create('input');
 			codeInput.type = 'text';
 			codeInput.readOnly = true;
@@ -746,7 +746,7 @@
 			container.appendChild(ticket);
 		}
 
-		var status = create('div', 'felipix-status');
+		var status = create('div', 'fpay-status');
 		setStatus(status, t('pending', 'Aguardando confirmação do pagamento...'));
 		container.appendChild(status);
 
@@ -768,7 +768,7 @@
 				clearInterval(timers[orderKey]);
 				return;
 			}
-			post('felipix_status', { order_key: orderKey }).then(function (response) {
+			post('fpay_status', { order_key: orderKey }).then(function (response) {
 				if (!response || !response.success) {
 					return;
 				}

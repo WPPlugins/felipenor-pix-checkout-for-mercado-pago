@@ -12,70 +12,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Registra o CPT de produtos e seu campo de preço.
  */
-class FELIPIX_Product {
+class FPAY_Product {
 
 	/**
 	 * Slug do custom post type.
 	 *
 	 * @var string
 	 */
-	const CPT = 'felipix_product';
+	const CPT = 'fpay_product';
 
 	/**
 	 * Chave do meta de preço.
 	 *
 	 * @var string
 	 */
-	const PRICE_META = '_felipix_price';
+	const PRICE_META = '_fpay_price';
 
 	/**
 	 * Chave do preço anterior opcional, usado para promoções.
 	 *
 	 * @var string
 	 */
-	const OLD_PRICE_META = '_felipix_old_price';
+	const OLD_PRICE_META = '_fpay_old_price';
 
 	/**
 	 * Chave do número máximo de parcelas preparado para cartão futuro.
 	 *
 	 * @var string
 	 */
-	const INSTALLMENTS_META = '_felipix_installments';
+	const INSTALLMENTS_META = '_fpay_installments';
 
 	/**
 	 * Chave do modo de exibição das parcelas.
 	 *
 	 * @var string
 	 */
-	const INSTALLMENTS_MODE_META = '_felipix_installments_mode';
+	const INSTALLMENTS_MODE_META = '_fpay_installments_mode';
 
 	/**
 	 * Chave do meta da galeria (lista de IDs de anexos).
 	 *
 	 * @var string
 	 */
-	const GALLERY_META = '_felipix_gallery';
+	const GALLERY_META = '_fpay_gallery';
 
 	/**
 	 * Chave do meta do resumo curto exibido na loja.
 	 *
 	 * @var string
 	 */
-	const DESC_META = '_felipix_short_desc';
+	const DESC_META = '_fpay_short_desc';
 
 	/**
 	 * Chave do meta de quantidade em estoque.
 	 *
 	 * @var string
 	 */
-	const STOCK_META = '_felipix_stock';
+	const STOCK_META = '_fpay_stock';
 
 	/**
 	 * Chave do meta do tipo do produto (physical ou digital).
 	 *
 	 * @var string
 	 */
-	const TYPE_META = '_felipix_type';
+	const TYPE_META = '_fpay_type';
 
 	/**
 	 * Construtor: registra hooks.
@@ -90,7 +90,7 @@ class FELIPIX_Product {
 		add_filter( 'manage_' . self::CPT . '_posts_columns', array( $this, 'add_position_column' ), 20 );
 		add_action( 'manage_' . self::CPT . '_posts_custom_column', array( $this, 'render_position_column' ), 10, 2 );
 		add_action( 'pre_get_posts', array( $this, 'apply_product_order' ) );
-		add_action( 'wp_ajax_felipix_save_product_order', array( $this, 'save_product_order' ) );
+		add_action( 'wp_ajax_fpay_save_product_order', array( $this, 'save_product_order' ) );
 	}
 
 	/**
@@ -111,7 +111,7 @@ class FELIPIX_Product {
 					'menu_name'     => 'Produtos PIX',
 				),
 				'public'       => true,
-				'show_in_menu' => 'felipix-dashboard',
+				'show_in_menu' => 'fpay-dashboard',
 				'supports'     => array( 'title', 'editor', 'thumbnail', 'page-attributes' ),
 				'menu_icon'    => 'dashicons-cart',
 				'has_archive'  => false,
@@ -128,7 +128,7 @@ class FELIPIX_Product {
 	 */
 	public function add_meta_box() {
 		add_meta_box(
-			'felipix_product_price',
+			'fpay_product_price',
 			'Preço (R$)',
 			array( $this, 'render_meta_box' ),
 			self::CPT,
@@ -137,7 +137,7 @@ class FELIPIX_Product {
 		);
 
 		add_meta_box(
-			'felipix_product_stock',
+			'fpay_product_stock',
 			'Quantidade em estoque',
 			array( $this, 'render_stock_box' ),
 			self::CPT,
@@ -146,7 +146,7 @@ class FELIPIX_Product {
 		);
 
 		add_meta_box(
-			'felipix_product_gallery',
+			'fpay_product_gallery',
 			'Galeria de imagens (slides)',
 			array( $this, 'render_gallery_box' ),
 			self::CPT,
@@ -155,7 +155,7 @@ class FELIPIX_Product {
 		);
 
 		add_meta_box(
-			'felipix_product_desc',
+			'fpay_product_desc',
 			'Resumo do produto (aparece na loja)',
 			array( $this, 'render_desc_box' ),
 			self::CPT,
@@ -164,7 +164,7 @@ class FELIPIX_Product {
 		);
 
 		add_meta_box(
-			'felipix_product_type',
+			'fpay_product_type',
 			'Tipo do produto',
 			array( $this, 'render_type_box' ),
 			self::CPT,
@@ -180,38 +180,38 @@ class FELIPIX_Product {
 	 * @return void
 	 */
 	public function render_meta_box( $post ) {
-		wp_nonce_field( 'felipix_save_price', 'felipix_price_nonce' );
+		wp_nonce_field( 'fpay_save_price', 'fpay_price_nonce' );
 		$price             = get_post_meta( $post->ID, self::PRICE_META, true );
 		$old_price         = get_post_meta( $post->ID, self::OLD_PRICE_META, true );
 		$installments      = self::get_installments( $post->ID );
 		$installments_mode = self::get_installments_mode( $post->ID );
 		?>
 		<p>
-			<label for="felipix_price"><strong>Valor atual do produto</strong></label><br />
-			<input type="text" inputmode="decimal" id="felipix_price" name="felipix_price"
+			<label for="fpay_price"><strong>Valor atual do produto</strong></label><br />
+			<input type="text" inputmode="decimal" id="fpay_price" name="fpay_price"
 				value="<?php echo esc_attr( self::format_price_input( $price ) ); ?>" class="widefat" placeholder="Ex.: 99,90 ou 1.299,90" />
 		</p>
 		<p>
-			<label for="felipix_old_price"><strong>Valor antigo (opcional)</strong></label><br />
-			<input type="text" inputmode="decimal" id="felipix_old_price" name="felipix_old_price"
+			<label for="fpay_old_price"><strong>Valor antigo (opcional)</strong></label><br />
+			<input type="text" inputmode="decimal" id="fpay_old_price" name="fpay_old_price"
 				value="<?php echo esc_attr( self::format_price_input( $old_price ) ); ?>" class="widefat" placeholder="Ex.: 99,90 ou 1.299,90" />
 		</p>
 		<p class="description">Aceita vírgula ou ponto decimal e separador de milhar: <code>99,90</code>, <code>99.90</code>, <code>1.299,90</code> ou <code>1,299.90</code>. O valor antigo só aparece como promoção se for maior que o atual.</p>
 		<hr />
 		<p>
 			<label>
-				<input type="checkbox" name="felipix_enable_installments" value="1" <?php checked( $installments > 1 ); ?> />
+				<input type="checkbox" name="fpay_enable_installments" value="1" <?php checked( $installments > 1 ); ?> />
 				<strong>Exibir parcelas para cartão futuro</strong>
 			</label>
 		</p>
 		<p>
-			<label for="felipix_installments"><strong>Máximo de parcelas</strong></label><br />
-			<input type="number" step="1" min="2" max="12" id="felipix_installments" name="felipix_installments"
+			<label for="fpay_installments"><strong>Máximo de parcelas</strong></label><br />
+			<input type="number" step="1" min="2" max="12" id="fpay_installments" name="fpay_installments"
 				value="<?php echo esc_attr( $installments > 1 ? $installments : 2 ); ?>" class="small-text" />
 		</p>
 		<p>
-			<label style="display:block;margin-bottom:5px;"><input type="radio" name="felipix_installments_mode" value="fixed" <?php checked( $installments_mode, 'fixed' ); ?> /> Mostrar até o máximo definido</label>
-			<label style="display:block;"><input type="radio" name="felipix_installments_mode" value="choice" <?php checked( $installments_mode, 'choice' ); ?> /> Deixar o comprador escolher a quantidade</label>
+			<label style="display:block;margin-bottom:5px;"><input type="radio" name="fpay_installments_mode" value="fixed" <?php checked( $installments_mode, 'fixed' ); ?> /> Mostrar até o máximo definido</label>
+			<label style="display:block;"><input type="radio" name="fpay_installments_mode" value="choice" <?php checked( $installments_mode, 'choice' ); ?> /> Deixar o comprador escolher a quantidade</label>
 		</p>
 		<p class="description">Preparação visual para a futura integração de cartão. Nesta versão, o checkout aceita somente PIX à vista.</p>
 		<?php
@@ -227,8 +227,8 @@ class FELIPIX_Product {
 		$stock = get_post_meta( $post->ID, self::STOCK_META, true );
 		?>
 		<p>
-			<label for="felipix_stock"><strong>Quantidade disponível</strong></label><br />
-			<input type="number" step="1" min="0" id="felipix_stock" name="felipix_stock"
+			<label for="fpay_stock"><strong>Quantidade disponível</strong></label><br />
+			<input type="number" step="1" min="0" id="fpay_stock" name="fpay_stock"
 				value="<?php echo esc_attr( $stock ); ?>" class="widefat" placeholder="" />
 		</p>
 		<p class="description">Deixe em branco para <strong>estoque ilimitado</strong>. Com um número, o cliente só consegue comprar até essa quantidade.</p>
@@ -244,21 +244,21 @@ class FELIPIX_Product {
 	public function render_gallery_box( $post ) {
 		$ids = self::get_gallery_ids( $post->ID );
 		?>
-		<div id="felipix_gallery" class="felipix-gallery">
-			<ul class="felipix-gallery__list">
+		<div id="fpay_gallery" class="fpay-gallery">
+			<ul class="fpay-gallery__list">
 				<?php foreach ( $ids as $id ) : ?>
 					<?php $thumb = wp_get_attachment_image( $id, 'thumbnail' ); ?>
 					<?php if ( $thumb ) : ?>
 						<li data-id="<?php echo esc_attr( $id ); ?>">
 							<?php echo $thumb; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							<button type="button" class="felipix-gallery__remove" aria-label="Remover">&times;</button>
+							<button type="button" class="fpay-gallery__remove" aria-label="Remover">&times;</button>
 						</li>
 					<?php endif; ?>
 				<?php endforeach; ?>
 			</ul>
-			<input type="hidden" name="felipix_gallery" id="felipix_gallery_input" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" />
+			<input type="hidden" name="fpay_gallery" id="fpay_gallery_input" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" />
 			<p>
-				<button type="button" class="button button-secondary" id="felipix_gallery_add">Adicionar imagens</button>
+				<button type="button" class="button button-secondary" id="fpay_gallery_add">Adicionar imagens</button>
 				<span class="description">Essas imagens aparecem no slide do produto na loja.</span>
 			</p>
 		</div>
@@ -275,7 +275,7 @@ class FELIPIX_Product {
 		$desc = get_post_meta( $post->ID, self::DESC_META, true );
 		?>
 		<p>
-			<textarea name="felipix_short_desc" id="felipix_short_desc" rows="4" class="large-text"
+			<textarea name="fpay_short_desc" id="fpay_short_desc" rows="4" class="large-text"
 				placeholder="Breve descrição que aparece no card do produto antes do checkout."><?php echo esc_textarea( $desc ); ?></textarea>
 		</p>
 		<p class="description">Se deixar em branco, usamos o trecho do conteúdo do produto.</p>
@@ -296,11 +296,11 @@ class FELIPIX_Product {
 		?>
 		<p>
 			<label style="display:block;margin-bottom:6px;">
-				<input type="radio" name="felipix_type" value="physical" <?php checked( $type, 'physical' ); ?> />
+				<input type="radio" name="fpay_type" value="physical" <?php checked( $type, 'physical' ); ?> />
 				<strong>Produto físico</strong> (pede endereço de entrega no checkout)
 			</label>
 			<label style="display:block;">
-				<input type="radio" name="felipix_type" value="digital" <?php checked( $type, 'digital' ); ?> />
+				<input type="radio" name="fpay_type" value="digital" <?php checked( $type, 'digital' ); ?> />
 				<strong>Produto digital</strong> (não pede endereço; entrega pelo site)
 			</label>
 		</p>
@@ -314,7 +314,7 @@ class FELIPIX_Product {
 	 * @return void
 	 */
 	public function save_meta( $post_id ) {
-		if ( ! isset( $_POST['felipix_price_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['felipix_price_nonce'] ) ), 'felipix_save_price' ) ) {
+		if ( ! isset( $_POST['fpay_price_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['fpay_price_nonce'] ) ), 'fpay_save_price' ) ) {
 			return;
 		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -325,11 +325,11 @@ class FELIPIX_Product {
 		}
 
 		// Preço.
-		$price = isset( $_POST['felipix_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['felipix_price'] ) ) ) : 0;
+		$price = isset( $_POST['fpay_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['fpay_price'] ) ) ) : 0;
 		update_post_meta( $post_id, self::PRICE_META, number_format( $price, 2, '.', '' ) );
 
 		// Preço anterior: só é salvo para promoções reais (maior que o preço atual).
-		$old_price = isset( $_POST['felipix_old_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['felipix_old_price'] ) ) ) : 0;
+		$old_price = isset( $_POST['fpay_old_price'] ) ? self::parse_price( sanitize_text_field( wp_unslash( $_POST['fpay_old_price'] ) ) ) : 0;
 		if ( $old_price > $price ) {
 			update_post_meta( $post_id, self::OLD_PRICE_META, number_format( $old_price, 2, '.', '' ) );
 		} else {
@@ -337,10 +337,10 @@ class FELIPIX_Product {
 		}
 
 		// Configuração preparada para parcelamento por cartão em versão futura.
-		if ( isset( $_POST['felipix_enable_installments'] ) ) {
-			$installments = isset( $_POST['felipix_installments'] ) ? absint( wp_unslash( $_POST['felipix_installments'] ) ) : 2;
+		if ( isset( $_POST['fpay_enable_installments'] ) ) {
+			$installments = isset( $_POST['fpay_installments'] ) ? absint( wp_unslash( $_POST['fpay_installments'] ) ) : 2;
 			$installments = min( 12, max( 2, $installments ) );
-			$mode         = isset( $_POST['felipix_installments_mode'] ) ? sanitize_key( wp_unslash( $_POST['felipix_installments_mode'] ) ) : 'fixed';
+			$mode         = isset( $_POST['fpay_installments_mode'] ) ? sanitize_key( wp_unslash( $_POST['fpay_installments_mode'] ) ) : 'fixed';
 			if ( ! in_array( $mode, array( 'fixed', 'choice' ), true ) ) {
 				$mode = 'fixed';
 			}
@@ -352,14 +352,14 @@ class FELIPIX_Product {
 		}
 
 		// Estoque (vazio = ilimitado).
-		if ( isset( $_POST['felipix_stock'] ) && '' !== $_POST['felipix_stock'] ) {
-			update_post_meta( $post_id, self::STOCK_META, max( 0, absint( wp_unslash( $_POST['felipix_stock'] ) ) ) );
+		if ( isset( $_POST['fpay_stock'] ) && '' !== $_POST['fpay_stock'] ) {
+			update_post_meta( $post_id, self::STOCK_META, max( 0, absint( wp_unslash( $_POST['fpay_stock'] ) ) ) );
 		} else {
 			delete_post_meta( $post_id, self::STOCK_META );
 		}
 
 		// Resumo curto.
-		$desc = isset( $_POST['felipix_short_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['felipix_short_desc'] ) ) : '';
+		$desc = isset( $_POST['fpay_short_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['fpay_short_desc'] ) ) : '';
 		if ( '' !== $desc ) {
 			update_post_meta( $post_id, self::DESC_META, $desc );
 		} else {
@@ -367,12 +367,12 @@ class FELIPIX_Product {
 		}
 
 		// Galeria de imagens.
-		$gallery_raw = isset( $_POST['felipix_gallery'] ) ? sanitize_text_field( wp_unslash( $_POST['felipix_gallery'] ) ) : '';
+		$gallery_raw = isset( $_POST['fpay_gallery'] ) ? sanitize_text_field( wp_unslash( $_POST['fpay_gallery'] ) ) : '';
 		$gallery_ids = array_filter( array_map( 'absint', explode( ',', $gallery_raw ) ) );
 		update_post_meta( $post_id, self::GALLERY_META, implode( ',', $gallery_ids ) );
 
 		// Tipo do produto (físico ou digital).
-		$type = isset( $_POST['felipix_type'] ) ? sanitize_key( wp_unslash( $_POST['felipix_type'] ) ) : 'physical';
+		$type = isset( $_POST['fpay_type'] ) ? sanitize_key( wp_unslash( $_POST['fpay_type'] ) ) : 'physical';
 		if ( ! in_array( $type, array( 'physical', 'digital' ), true ) ) {
 			$type = 'physical';
 		}
@@ -505,13 +505,13 @@ class FELIPIX_Product {
 
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			wp_enqueue_media();
-			wp_enqueue_style( 'felipix-admin', FELIPIX_URL . 'assets/css/admin.css', array(), FELIPIX_VERSION );
-			wp_enqueue_script( 'felipix-admin', FELIPIX_URL . 'assets/js/admin.js', array( 'jquery' ), FELIPIX_VERSION, true );
+			wp_enqueue_style( 'fpay-admin', FPAY_URL . 'assets/css/admin.css', array(), FPAY_VERSION );
+			wp_enqueue_script( 'fpay-admin', FPAY_URL . 'assets/js/admin.js', array( 'jquery' ), FPAY_VERSION, true );
 		}
 		if ( 'edit.php' === $hook ) {
-			wp_enqueue_style( 'felipix-product-order', FELIPIX_URL . 'assets/css/product-order.css', array(), FELIPIX_VERSION );
-			wp_enqueue_script( 'felipix-product-order', FELIPIX_URL . 'assets/js/product-order.js', array( 'jquery', 'jquery-ui-sortable' ), FELIPIX_VERSION, true );
-			wp_localize_script( 'felipix-product-order', 'FELIPIX_PRODUCT_ORDER', array( 'ajaxUrl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'felipix_save_product_order' ) ) );
+			wp_enqueue_style( 'fpay-product-order', FPAY_URL . 'assets/css/product-order.css', array(), FPAY_VERSION );
+			wp_enqueue_script( 'fpay-product-order', FPAY_URL . 'assets/js/product-order.js', array( 'jquery', 'jquery-ui-sortable' ), FPAY_VERSION, true );
+			wp_localize_script( 'fpay-product-order', 'FPAY_PRODUCT_ORDER', array( 'ajaxUrl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'fpay_save_product_order' ) ) );
 		}
 	}
 
@@ -565,19 +565,19 @@ class FELIPIX_Product {
 	 * @return array
 	 */
 	public function add_price_column( $columns ) {
-		$columns['felipix_price'] = 'Preço';
+		$columns['fpay_price'] = 'Preço';
 		return $columns;
 	}
 
 	/** Adds a direct position control to the Products PIX listing. */
 	public function add_position_column( $columns ) {
-		return array_slice( $columns, 0, 2, true ) + array( 'felipix_position' => 'Posição' ) + array_slice( $columns, 2, null, true );
+		return array_slice( $columns, 0, 2, true ) + array( 'fpay_position' => 'Posição' ) + array_slice( $columns, 2, null, true );
 	}
 
 	/** Renders the drag handle and numeric position field. */
 	public function render_position_column( $column, $post_id ) {
-		if ( 'felipix_position' !== $column ) { return; }
-		printf( '<span class="felipix-product-drag" aria-hidden="true">↕</span><label class="screen-reader-text" for="felipix-position-%1$d">Posição</label><input id="felipix-position-%1$d" class="small-text felipix-product-position" type="number" min="0" step="1" value="%2$d" data-product-id="%1$d" />', (int) $post_id, (int) get_post_field( 'menu_order', $post_id ) );
+		if ( 'fpay_position' !== $column ) { return; }
+		printf( '<span class="fpay-product-drag" aria-hidden="true">↕</span><label class="screen-reader-text" for="fpay-position-%1$d">Posição</label><input id="fpay-position-%1$d" class="small-text fpay-product-position" type="number" min="0" step="1" value="%2$d" data-product-id="%1$d" />', (int) $post_id, (int) get_post_field( 'menu_order', $post_id ) );
 	}
 
 	/** Applies manual positions in the store and in the default product list. */
@@ -590,7 +590,7 @@ class FELIPIX_Product {
 	/** Saves positions submitted by drag-and-drop or the numeric field. */
 	public function save_product_order() {
 		if ( ! current_user_can( 'edit_posts' ) ) { wp_send_json_error( array( 'message' => 'Sem permissão.' ), 403 ); }
-		check_ajax_referer( 'felipix_save_product_order', 'nonce' );
+		check_ajax_referer( 'fpay_save_product_order', 'nonce' );
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each pair is normalized with absint before use.
 		$items = isset( $_POST['items'] ) && is_array( $_POST['items'] ) ? wp_unslash( $_POST['items'] ) : array();
 		foreach ( $items as $item ) {
@@ -608,7 +608,7 @@ class FELIPIX_Product {
 	 * @return void
 	 */
 	public function render_price_column( $column, $post_id ) {
-		if ( 'felipix_price' !== $column ) {
+		if ( 'fpay_price' !== $column ) {
 			return;
 		}
 		$price = self::get_price( $post_id );

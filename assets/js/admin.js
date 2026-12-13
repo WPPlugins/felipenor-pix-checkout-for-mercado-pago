@@ -5,8 +5,8 @@ jQuery( function ( $ ) {
 	'use strict';
 
 	var frame;
-	var $list = $( '#felipix_gallery .felipix-gallery__list' );
-	var $input = $( '#felipix_gallery_input' );
+	var $list = $( '#fpay_gallery .fpay-gallery__list' );
+	var $input = $( '#fpay_gallery_input' );
 
 	if ( ! $list.length ) {
 		return;
@@ -19,7 +19,7 @@ jQuery( function ( $ ) {
 		$input.val( ids.join( ',' ) );
 	}
 
-	$( '#felipix_gallery_add' ).on( 'click', function ( event ) {
+	$( '#fpay_gallery_add' ).on( 'click', function ( event ) {
 		event.preventDefault();
 
 		if ( frame ) {
@@ -46,7 +46,7 @@ jQuery( function ( $ ) {
 				var url = ( data.sizes && data.sizes.thumbnail ) ? data.sizes.thumbnail.url : data.url;
 				$list.append(
 					'<li data-id="' + data.id + '"><img src="' + url + '" />' +
-					'<button type="button" class="felipix-gallery__remove" aria-label="Remover">&times;</button></li>'
+					'<button type="button" class="fpay-gallery__remove" aria-label="Remover">&times;</button></li>'
 				);
 			} );
 			sync();
@@ -55,7 +55,7 @@ jQuery( function ( $ ) {
 		frame.open();
 	} );
 
-	$list.on( 'click', '.felipix-gallery__remove', function ( event ) {
+	$list.on( 'click', '.fpay-gallery__remove', function ( event ) {
 		event.preventDefault();
 		$( this ).closest( 'li' ).remove();
 		sync();

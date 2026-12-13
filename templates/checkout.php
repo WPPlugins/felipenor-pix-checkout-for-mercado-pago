@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 ?>
-<main id="primary" class="site-main felipix-checkout-template" role="main">
-	<div class="felipix-checkout-template__inner">
+<main id="primary" class="site-main fpay-checkout-template" role="main">
+	<div class="fpay-checkout-template__inner">
 		<?php
 		while ( have_posts() ) {
 			the_post();

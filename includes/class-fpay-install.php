@@ -12,14 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Classe responsável pela instalação/atualização do banco de dados.
  */
-class FELIPIX_Install {
+class FPAY_Install {
 
 	/**
 	 * Nome da tabela (sem prefixo).
 	 *
 	 * @var string
 	 */
-	const TABLE = 'felipix_orders';
+	const TABLE = 'fpay_orders';
 
 	/**
 	 * Retorna o nome completo da tabela de pedidos.
@@ -89,11 +89,11 @@ class FELIPIX_Install {
 		self::migrate_legacy_data();
 
 		// Versões antigas podiam armazenar SMTP. O plugin usa exclusivamente contas WordPress agora.
-		if ( class_exists( 'FELIPIX_Settings' ) ) {
-			FELIPIX_Settings::remove_legacy_smtp_settings();
+		if ( class_exists( 'FPAY_Settings' ) ) {
+			FPAY_Settings::remove_legacy_smtp_settings();
 		}
 
-		update_option( 'felipix_db_version', FELIPIX_VERSION );
+		update_option( 'fpay_db_version', FPAY_VERSION );
 
 		// Cria somente páginas novas, com slug exclusivo do plugin. Nunca reutiliza,
 		// publica ou modifica uma página já existente (inclusive BuddyPress).
@@ -101,18 +101,19 @@ class FELIPIX_Install {
 
 		// Agenda a atualização das regras de permalink no próximo carregamento.
 		// Sem isso, as páginas de produto retornam 404 após a ativação.
-		update_option( 'felipix_flush_rewrite', 1 );
+		update_option( 'fpay_flush_rewrite', 1 );
 	}
 
 	/**
 	 * Migra instalações anteriores que usavam o antigo prefixo interno.
 	 * Os identificadores antigos são montados em tempo de execução somente
-	 * para preservar lojas já instaladas; todo código novo usa FELIPIX.
+	 * para preservar lojas já instaladas; todo código novo usa FPAY.
 	 *
 	 * @return void
 	 */
 	private static function migrate_legacy_data() {
 		global $wpdb;
+		self::migrate_previous_brand_data();
 
 		$legacy_prefix = 'f' . 'pm_';
 		$legacy_table  = sanitize_key( $wpdb->prefix . $legacy_prefix . 'orders' );
@@ -127,7 +128,7 @@ class FELIPIX_Install {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time legacy option migration.
 		$option_names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $legacy_prefix ) . '%' ) );
 		foreach ( $option_names as $legacy_name ) {
-			$new_name = str_replace( $legacy_prefix, 'felipix_', (string) $legacy_name );
+			$new_name = str_replace( $legacy_prefix, 'fpay_', (string) $legacy_name );
 			if ( false === get_option( $new_name, false ) ) {
 				update_option( $new_name, get_option( $legacy_name ), false );
 			}
@@ -135,13 +136,13 @@ class FELIPIX_Install {
 
 		$legacy_post_type = 'f' . 'pm_product';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time legacy post-type migration.
-		$wpdb->update( $wpdb->posts, array( 'post_type' => FELIPIX_Product::CPT ), array( 'post_type' => $legacy_post_type ) );
+		$wpdb->update( $wpdb->posts, array( 'post_type' => FPAY_Product::CPT ), array( 'post_type' => $legacy_post_type ) );
 
 		$legacy_meta_prefix = '_' . $legacy_prefix;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time legacy metadata migration.
 		$meta_keys          = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( $legacy_meta_prefix ) . '%' ) );
 		foreach ( $meta_keys as $legacy_key ) {
-			$new_key = str_replace( $legacy_meta_prefix, '_felipix_', (string) $legacy_key );
+			$new_key = str_replace( $legacy_meta_prefix, '_fpay_', (string) $legacy_key );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time legacy metadata migration.
 			$wpdb->update( $wpdb->postmeta, array( 'meta_key' => $new_key ), array( 'meta_key' => $legacy_key ) );
 		}
@@ -152,8 +153,69 @@ class FELIPIX_Install {
 		foreach ( $page_ids as $page_id ) {
 			$page = get_post( (int) $page_id );
 			if ( $page instanceof WP_Post ) {
-				wp_update_post( array( 'ID' => $page->ID, 'post_content' => str_replace( $legacy_shortcode, '[felipix_', $page->post_content ) ) );
+				wp_update_post( array( 'ID' => $page->ID, 'post_content' => str_replace( $legacy_shortcode, '[fpay_', $page->post_content ) ) );
 			}
+		}
+	}
+
+	/**
+	 * Transfere dados do prefixo usado antes da mudança de marca para FPay.
+	 * Os fragmentos são montados em tempo de execução para que o código novo
+	 * não mantenha o identificador antigo como padrão funcional.
+	 *
+	 * @return void
+	 */
+	private static function migrate_previous_brand_data() {
+		global $wpdb;
+
+		$previous_prefix = 'feli' . 'pix_';
+		$previous_table  = sanitize_key( $wpdb->prefix . $previous_prefix . 'orders' );
+		$current_table   = self::table_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration of plugin-owned data.
+		$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $previous_table ) );
+		if ( $table_exists === $previous_table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration between plugin-owned tables.
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i SELECT * FROM %i', $current_table, $previous_table ) );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time option migration.
+		$options = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $previous_prefix ) . '%' ) );
+		foreach ( $options as $old_name ) {
+			$new_name = str_replace( $previous_prefix, 'fpay_', (string) $old_name );
+			if ( false === get_option( $new_name, false ) ) {
+				update_option( $new_name, get_option( $old_name ), false );
+			}
+		}
+
+		$previous_post_type = 'feli' . 'pix_product';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time post type migration.
+		$wpdb->update( $wpdb->posts, array( 'post_type' => FPAY_Product::CPT ), array( 'post_type' => $previous_post_type ) );
+
+		$previous_meta_prefix = '_' . $previous_prefix;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time metadata migration.
+		$meta_keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( $previous_meta_prefix ) . '%' ) );
+		foreach ( $meta_keys as $old_key ) {
+			$new_key = str_replace( $previous_meta_prefix, '_fpay_', (string) $old_key );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time metadata migration.
+			$wpdb->update( $wpdb->postmeta, array( 'meta_key' => $new_key ), array( 'meta_key' => $old_key ) );
+		}
+
+		$old_shortcode = '[' . $previous_prefix;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time shortcode migration in plugin-owned content.
+		$page_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE post_content LIKE %s', $wpdb->posts, '%' . $wpdb->esc_like( $old_shortcode ) . '%' ) );
+		foreach ( $page_ids as $page_id ) {
+			$page = get_post( (int) $page_id );
+			if ( $page instanceof WP_Post ) {
+				wp_update_post( array( 'ID' => $page->ID, 'post_content' => str_replace( $old_shortcode, '[fpay_', $page->post_content ) ) );
+			}
+		}
+
+		$managed_meta = '_fpay_managed_page';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration of plugin-owned metadata values.
+		$managed_rows = $wpdb->get_results( $wpdb->prepare( 'SELECT meta_id, meta_value FROM %i WHERE meta_key = %s AND meta_value LIKE %s', $wpdb->postmeta, $managed_meta, $wpdb->esc_like( $previous_prefix ) . '%' ) );
+		foreach ( $managed_rows as $row ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time metadata migration.
+			$wpdb->update( $wpdb->postmeta, array( 'meta_value' => str_replace( $previous_prefix, 'fpay_', (string) $row->meta_value ) ), array( 'meta_id' => (int) $row->meta_id ) );
 		}
 	}
 
@@ -171,68 +233,68 @@ class FELIPIX_Install {
 			'shop'     => array(
 				'title'     => 'Loja',
 				'slug'      => 'loja',
-				'shortcode' => '[felipix_products]',
-				'option'    => 'felipix_page_shop',
+				'shortcode' => '[fpay_products]',
+				'option'    => 'fpay_page_shop',
 			),
 			'cart'     => array(
 				'title'     => 'Carrinho',
 				'slug'      => 'carrinho',
-				'shortcode' => '[felipix_cart]',
-				'option'    => 'felipix_page_cart',
+				'shortcode' => '[fpay_cart]',
+				'option'    => 'fpay_page_cart',
 			),
 			'checkout' => array(
 				'title'     => 'Checkout',
 				'slug'      => 'checkout',
-				'shortcode' => '[felipix_checkout]',
-				'option'    => 'felipix_page_checkout',
+				'shortcode' => '[fpay_checkout]',
+				'option'    => 'fpay_page_checkout',
 			),
 			'customer_portal' => array(
 				'title'     => 'Portal do Cliente',
 				'slug'      => 'portal-do-cliente',
-				'shortcode' => '[felipix_portal_cliente]',
-				'option'    => 'felipix_page_customer_portal',
+				'shortcode' => '[fpay_portal_cliente]',
+				'option'    => 'fpay_page_customer_portal',
 			),
 			'customer_login' => array(
 				'title'     => 'Entrar',
 				'slug'      => 'entrar',
-				'shortcode' => '[felipix_login_cliente]',
-				'option'    => 'felipix_page_customer_login',
+				'shortcode' => '[fpay_login_cliente]',
+				'option'    => 'fpay_page_customer_login',
 			),
 			'checkout_fresh' => array(
 				'title'     => 'Finalizar compra',
 				'slug'      => 'finalizar-compra',
-				'shortcode' => '[felipix_checkout_novo]',
-				'option'    => 'felipix_page_checkout_fresh',
+				'shortcode' => '[fpay_checkout_novo]',
+				'option'    => 'fpay_page_checkout_fresh',
 			),
 			'customer_portal_fresh' => array(
 				'title'     => 'Minha Conta',
 				'slug'      => 'minha-conta',
-				'shortcode' => '[felipix_portal_cliente_novo]',
-				'option'    => 'felipix_page_customer_portal_fresh',
+				'shortcode' => '[fpay_portal_cliente_novo]',
+				'option'    => 'fpay_page_customer_portal_fresh',
 			),
 			'customer_login_fresh' => array(
 				'title'     => 'Acessar Minha Conta',
 				'slug'      => 'acessar-minha-conta',
-				'shortcode' => '[felipix_login_cliente_novo]',
-				'option'    => 'felipix_page_customer_login_fresh',
+				'shortcode' => '[fpay_login_cliente_novo]',
+				'option'    => 'fpay_page_customer_login_fresh',
 			),
 			'customer_login_public' => array(
 				'title'     => 'Login do Cliente',
 				'slug'      => 'login-cliente',
-				'shortcode' => '[felipix_login_cliente_publico]',
-				'option'    => 'felipix_page_customer_login_public',
+				'shortcode' => '[fpay_login_cliente_publico]',
+				'option'    => 'fpay_page_customer_login_public',
 			),
 			'customer_recovery' => array(
 				'title'     => 'Recuperar Senha',
 				'slug'      => 'recuperar-senha',
-				'shortcode' => '[felipix_recuperar_senha_cliente]',
-				'option'    => 'felipix_page_customer_recovery',
+				'shortcode' => '[fpay_recuperar_senha_cliente]',
+				'option'    => 'fpay_page_customer_recovery',
 			),
 			'customer_reset' => array(
 				'title'     => 'Redefinir Senha',
 				'slug'      => 'redefinir-senha',
-				'shortcode' => '[felipix_redefinir_senha_cliente]',
-				'option'    => 'felipix_page_customer_reset',
+				'shortcode' => '[fpay_redefinir_senha_cliente]',
+				'option'    => 'fpay_page_customer_reset',
 			),
 		);
 
@@ -255,7 +317,7 @@ class FELIPIX_Install {
 
 			// Nunca usa, publica ou modifica páginas já existentes, mesmo que tenham
 			// o mesmo slug. As páginas automáticas recebem sempre o prefixo exclusivo.
-			$page_id = self::create_managed_page( $page, 'felipix-' . $page['slug'] );
+			$page_id = self::create_managed_page( $page, 'fpay-' . $page['slug'] );
 
 			if ( ! is_wp_error( $page_id ) && $page_id ) {
 				update_option( $page['option'], (int) $page_id );
@@ -264,7 +326,7 @@ class FELIPIX_Install {
 		}
 
 		// Vincula as páginas às configurações (sem sobrescrever escolhas do usuário).
-		$settings = FELIPIX_Settings::all();
+		$settings = FPAY_Settings::all();
 
 		if ( ( empty( $settings['cart_page'] ) || ! self::is_any_plugin_page( $settings['cart_page'] ) ) && ! empty( $created['cart'] ) ) {
 			$settings['cart_page'] = $created['cart'];
@@ -288,8 +350,8 @@ class FELIPIX_Install {
 			$settings['customer_reset_page'] = $created['customer_reset'];
 		}
 
-		update_option( FELIPIX_Settings::OPTION, $settings );
-		update_option( 'felipix_page_conflicts', $conflicts );
+		update_option( FPAY_Settings::OPTION, $settings );
+		update_option( 'fpay_page_conflicts', $conflicts );
 	}
 
 	/**
@@ -310,14 +372,14 @@ class FELIPIX_Install {
 			return false;
 		}
 
-		$managed_by = (string) get_post_meta( $page_id, '_felipix_managed_page', true );
+		$managed_by = (string) get_post_meta( $page_id, '_fpay_managed_page', true );
 		if ( sanitize_key( $page['option'] ) === $managed_by ) {
 			return true;
 		}
 
 		// Também mantém páginas que o administrador criou manualmente com um
 		// shortcode Felipenor PIX, sem adotar páginas de terceiros.
-		return false !== strpos( $post->post_content, '[felipix_' );
+		return false !== strpos( $post->post_content, '[fpay_' );
 	}
 
 	/**
@@ -334,8 +396,8 @@ class FELIPIX_Install {
 			return false;
 		}
 
-		$managed_by = (string) get_post_meta( $page_id, '_felipix_managed_page', true );
-		return 0 === strpos( $managed_by, 'felipix_' ) || false !== strpos( $post->post_content, '[felipix_' );
+		$managed_by = (string) get_post_meta( $page_id, '_fpay_managed_page', true );
+		return 0 === strpos( $managed_by, 'fpay_' ) || false !== strpos( $post->post_content, '[fpay_' );
 	}
 
 	/**
@@ -359,7 +421,7 @@ class FELIPIX_Install {
 		);
 
 		if ( ! is_wp_error( $page_id ) && $page_id ) {
-			update_post_meta( $page_id, '_felipix_managed_page', sanitize_key( $page['option'] ) );
+			update_post_meta( $page_id, '_fpay_managed_page', sanitize_key( $page['option'] ) );
 		}
 
 		return $page_id;
@@ -372,17 +434,17 @@ class FELIPIX_Install {
 	 * @return void
 	 */
 	private static function migrate_customer_portal_menu_links() {
-		$portal_id = (int) get_option( 'felipix_page_customer_portal_fresh' );
-		$login_id  = (int) get_option( 'felipix_page_customer_login_fresh' );
-		$checkout_id = (int) get_option( 'felipix_page_checkout_fresh' );
+		$portal_id = (int) get_option( 'fpay_page_customer_portal_fresh' );
+		$login_id  = (int) get_option( 'fpay_page_customer_login_fresh' );
+		$checkout_id = (int) get_option( 'fpay_page_checkout_fresh' );
 		if ( ! $portal_id || ! $login_id || ! $checkout_id ) {
 			return;
 		}
 		$replacements = array(
-			(int) get_option( 'felipix_page_customer_area' )    => $portal_id,
-			(int) get_option( 'felipix_page_customer_portal' )  => $portal_id,
-			(int) get_option( 'felipix_page_customer_login' )   => $login_id,
-			(int) get_option( 'felipix_page_checkout' )         => $checkout_id,
+			(int) get_option( 'fpay_page_customer_area' )    => $portal_id,
+			(int) get_option( 'fpay_page_customer_portal' )  => $portal_id,
+			(int) get_option( 'fpay_page_customer_login' )   => $login_id,
+			(int) get_option( 'fpay_page_checkout' )         => $checkout_id,
 		);
 		foreach ( wp_get_nav_menus() as $menu ) {
 			$items = wp_get_nav_menu_items( $menu->term_id );
@@ -443,7 +505,7 @@ class FELIPIX_Install {
 	 * @return void
 	 */
 	public static function maybe_upgrade() {
-		if ( get_option( 'felipix_db_version' ) === FELIPIX_VERSION ) {
+		if ( get_option( 'fpay_db_version' ) === FPAY_VERSION ) {
 			return;
 		}
 		self::activate();
@@ -457,8 +519,8 @@ class FELIPIX_Install {
 	 * @return void
 	 */
 	public static function maybe_flush_rewrite() {
-		if ( get_option( 'felipix_flush_rewrite' ) ) {
-			delete_option( 'felipix_flush_rewrite' );
+		if ( get_option( 'fpay_flush_rewrite' ) ) {
+			delete_option( 'fpay_flush_rewrite' );
 			flush_rewrite_rules();
 		}
 	}

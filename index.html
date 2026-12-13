@@ -869,6 +869,11 @@
 
 		.code-item span { color: #b6c3d6; font-size: .84rem; text-align: right; }
 
+		/* ---------- Tutorial em vídeo ---------- */
+		.video-tutorial { background: #edf3fa; }
+		.video-frame { overflow: hidden; max-width: 920px; margin: 34px auto 0; border: 1px solid var(--line); border-radius: 20px; background: #081c32; box-shadow: var(--shadow); }
+		.video-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
 		.notice-box {
 			display: grid;
 			grid-template-columns: auto 1fr;
@@ -1133,6 +1138,7 @@
 				<div class="nav-links">
 					<a href="#recursos">Recursos</a>
 					<a href="#instalacao">Instalação</a>
+					<a href="#tutorial">Tutorial</a>
 					<a href="#shortcodes">Shortcodes</a>
 					<a href="#conta">Área do Cliente</a>
 					<a class="nav-cta" href="#configuracao">Como configurar</a>
@@ -1143,7 +1149,7 @@
 		<main id="inicio">
 			<div class="wrap hero">
 				<div>
-					<p class="eyebrow hero-in d1">Plugin para WordPress · versão 1.15.30</p>
+					<p class="eyebrow hero-in d1">Plugin para WordPress · versão 1.15.31</p>
 					<h1 class="hero-in d2">Uma loja leve.<br>PIX direto no <span class="grad">checkout.</span></h1>
 					<p class="hero-copy hero-in d3">Cadastre produtos, monte um carrinho e receba pagamentos PIX pelo Mercado Pago — com uma experiência de compra integrada ao seu site WordPress.</p>
 					<div class="actions hero-in d4">
@@ -1323,6 +1329,17 @@
 		</div>
 	</section>
 
+	<section class="video-tutorial" id="tutorial">
+		<div class="wrap">
+			<p class="section-kicker reveal">Aprenda na prática</p>
+			<h2 class="section-heading reveal" style="--reveal-delay:.06s">Tutorial: crie sua loja com o FPay.</h2>
+			<p class="section-lead reveal" style="--reveal-delay:.12s">Assista ao passo a passo para instalar, configurar e montar sua loja no WordPress.</p>
+			<div class="video-frame reveal" style="--reveal-delay:.18s">
+				<iframe src="https://www.youtube-nocookie.com/embed/41bkG4qX6qw" title="Tutorial: como criar uma loja com FPay" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+			</div>
+		</div>
+	</section>
+
 	<section class="shortcodes" id="shortcodes">
 		<div class="wrap">
 			<p class="section-kicker reveal">Personalize as páginas</p>
@@ -1330,15 +1347,15 @@
 			<p class="section-lead reveal" style="--reveal-delay:.12s">As páginas criadas pelo plugin já recebem os shortcodes correspondentes. Você também pode inseri-los em outras páginas.</p>
 
 			<div class="code-grid">
-				<div class="code-item reveal" style="--reveal-delay:.0s"><code>[felipix_products]</code><span>Vitrine de produtos</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.05s"><code>[felipix_products limit="12"]</code><span>Vitrine limitada</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.1s"><code>[felipix_cart]</code><span>Carrinho de compras</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.15s"><code>[felipix_checkout]</code><span>Checkout do carrinho</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.2s"><code>[felipix_checkout id="123"]</code><span>Checkout de um produto</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.25s"><code>[felipix_portal_cliente]</code><span>Portal de conta e pedidos do cliente</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.3s"><code>[felipix_login_cliente_publico]</code><span>Login público exclusivo para clientes</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.35s"><code>[felipix_recuperar_senha_cliente]</code><span>Recuperação de senha do cliente</span></div>
-				<div class="code-item reveal" style="--reveal-delay:.4s"><code>[felipix_redefinir_senha_cliente]</code><span>Definição de nova senha</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.0s"><code>[fpay_products]</code><span>Vitrine de produtos</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.05s"><code>[fpay_products limit="12"]</code><span>Vitrine limitada</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.1s"><code>[fpay_cart]</code><span>Carrinho de compras</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.15s"><code>[fpay_checkout]</code><span>Checkout do carrinho</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.2s"><code>[fpay_checkout id="123"]</code><span>Checkout de um produto</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.25s"><code>[fpay_portal_cliente]</code><span>Portal de conta e pedidos do cliente</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.3s"><code>[fpay_login_cliente_publico]</code><span>Login público exclusivo para clientes</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.35s"><code>[fpay_recuperar_senha_cliente]</code><span>Recuperação de senha do cliente</span></div>
+				<div class="code-item reveal" style="--reveal-delay:.4s"><code>[fpay_redefinir_senha_cliente]</code><span>Definição de nova senha</span></div>
 			</div>
 
 			<div class="notice-box reveal" style="--reveal-delay:.2s">

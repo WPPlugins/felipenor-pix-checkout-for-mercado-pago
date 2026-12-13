@@ -5,7 +5,7 @@ Tags: pix, mercadopago, payment, store, checkout
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.15.30
+Stable tag: 1.15.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,10 @@ Features:
 4. Go to Felipenor PIX Checkout > Produtos PIX (PIX Products) and add products with prices, images, descriptions, and stock settings.
 5. The Shop page will display your products. You can edit the generated pages if needed.
 
+== Video tutorial ==
+
+Watch the Portuguese tutorial showing how to create a store with FPay: https://www.youtube.com/watch?v=41bkG4qX6qw
+
 == Mercado Pago credentials ==
 
 1. Sign in to your account at https://www.mercadopago.com.br.
@@ -61,24 +65,25 @@ Payment processing depends on Mercado Pago's API and services. See the [Mercado 
 == Webhook ==
 
 The plugin registers and sends this notification URL when creating a payment:
-`https://YOUR-SITE/wp-json/felipix/v1/webhook`
+`https://YOUR-SITE/wp-json/fpay/v1/webhook`
 
 Replace `YOUR-SITE` with your WordPress site domain. The site must allow REST API requests and outbound connections to `api.mercadopago.com`. You can also use this URL when configuring notifications in the Mercado Pago dashboard.
 
 == Shortcodes ==
 
-* `[felipix_products]` — Displays the product catalog with image slides, descriptions, quantity selection, and an Add to cart button.
-* `[felipix_products limit="12"]` — Limits the number of products displayed.
-* `[felipix_cart]` — Displays the cart and its checkout button.
-* `[felipix_checkout]` — Displays the cart checkout form and PIX QR Code.
-* `[felipix_checkout_novo]` — Displays the new standalone Checkout page.
-* `[felipix_checkout id="123"]` — Displays a single product with direct checkout; replace `123` with the product ID.
-* `[felipix_portal_cliente]` — Displays the new Customer Portal where buyers create an account, log in, and view orders linked to their account.
-* `[felipix_portal_cliente_novo]` — Displays the new standalone Customer Portal page.
-* `[felipix_login_cliente_novo]` — Displays the new standalone customer Login page.
-* `[felipix_login_cliente_publico]` — Displays the public customer Login page created automatically at `/login-cliente/`.
-* `[felipix_recuperar_senha_cliente]` — Displays the password-recovery page created automatically at `/recuperar-senha/`.
-* `[felipix_redefinir_senha_cliente]` — Displays the password-reset page created automatically at `/redefinir-senha/`.
+* `[fpay]` — Displays the product catalog with image slides, descriptions, quantity selection, and an Add to cart button.
+* `[fpay_products]` — Displays the product catalog with image slides, descriptions, quantity selection, and an Add to cart button.
+* `[fpay_products limit="12"]` — Limits the number of products displayed.
+* `[fpay_cart]` — Displays the cart and its checkout button.
+* `[fpay_checkout]` — Displays the cart checkout form and PIX QR Code.
+* `[fpay_checkout_novo]` — Displays the new standalone Checkout page.
+* `[fpay_checkout id="123"]` — Displays a single product with direct checkout; replace `123` with the product ID.
+* `[fpay_portal_cliente]` — Displays the new Customer Portal where buyers create an account, log in, and view orders linked to their account.
+* `[fpay_portal_cliente_novo]` — Displays the new standalone Customer Portal page.
+* `[fpay_login_cliente_novo]` — Displays the new standalone customer Login page.
+* `[fpay_login_cliente_publico]` — Displays the public customer Login page created automatically at `/login-cliente/`.
+* `[fpay_recuperar_senha_cliente]` — Displays the password-recovery page created automatically at `/recuperar-senha/`.
+* `[fpay_redefinir_senha_cliente]` — Displays the password-reset page created automatically at `/redefinir-senha/`.
 
 The yellow "Forgot password" button opens the recovery form through the public customer Login page. This keeps the recovery flow available even when a theme, permalink configuration, or page cache interferes with auxiliary page URLs.
 
@@ -93,6 +98,12 @@ When a buyer starts a payment or the plugin checks its status, the plugin commun
 The site administrator is responsible for informing customers about this data processing and keeping the site's privacy policy up to date. The Customer Area displays orders linked to the logged-in customer account. Customer account registration must be enabled in WordPress Settings > General > Membership.
 
 == Changelog ==
+
+= 1.15.31 =
+* Renamed the internal product identity to FPay across PHP classes, hooks, options, database metadata, REST namespace, styles, scripts, and administrative interfaces.
+* Added the `[fpay]` shortcode as the compact storefront shortcode. All FPay storefront, cart, checkout, customer account, and recovery shortcodes now use the `fpay_` prefix.
+* Removed registration of all former shortcodes. Existing plugin pages are migrated during upgrade so their content uses the new FPay shortcodes.
+* Added a one-time safe migration for existing settings, orders, product post type and metadata, managed pages, and stored page identifiers.
 
 = 1.15.30 =
 * Added configurable payment methods: PIX, cards, and boleto. PIX remains available directly in the store, while cards and boleto use Mercado Pago's official Checkout Pro flow.
@@ -142,10 +153,10 @@ The site administrator is responsible for informing customers about this data pr
 * Added customer refund-request forms for paid orders. Requests are stored for store-owner review and do not trigger an automatic Mercado Pago refund.
 * Added a Pages and Privacy admin screen for selecting an existing page for every public shortcode or creating a new dedicated plugin page.
 * Added a one-click, editable privacy-policy page generator describing store, customer-account, order, and Mercado Pago data processing.
-* Kept automatic page creation while ensuring plugin pages use dedicated `felipix-` slugs and never overwrite, publish, or modify pre-existing site pages.
+* Kept automatic page creation while ensuring plugin pages use dedicated `fpay-` slugs and never overwrite, publish, or modify pre-existing site pages.
 
 = 1.15.22 =
-* Replaced the internal plugin prefix with the distinct `felipix` prefix for classes, hooks, options, metadata, scripts, styles, and public shortcodes.
+* Replaced the internal plugin prefix with the distinct `fpay` prefix for classes, hooks, options, metadata, scripts, styles, and public shortcodes.
 * Added a safe automatic migration for data created by earlier versions, including products, orders, settings, managed pages, and product metadata.
 * Moved customer-page and admin JavaScript/CSS output to WordPress enqueue APIs.
 * Added an `edit_user` capability check before an administrator can update a customer account through a password-assistance request.
@@ -193,7 +204,7 @@ The site administrator is responsible for informing customers about this data pr
 * Turned the Customer Portal login text into a dedicated button linked to the customer Login page.
 
 = 1.5.13 =
-* Added the `[felipix_login_cliente_publico]` shortcode and automatically created the Login do Cliente page.
+* Added the `[fpay_login_cliente_publico]` shortcode and automatically created the Login do Cliente page.
 * Made customer registration and login styling self-contained when used on any WordPress page.
 
 = 1.5.12 =
@@ -303,19 +314,19 @@ The site administrator is responsible for informing customers about this data pr
 
 = 1.3.0 =
 * Added an administration panel for the dashboard, products, orders, customers, store pages, checkout, cart, Customer Area, custom forms, and settings.
-* Added the `[felipix_area_cliente]` Customer Area shortcode and automatically created its page.
+* Added the `[fpay_area_cliente]` Customer Area shortcode and automatically created its page.
 * Added custom checkout fields saved with each order.
 * Added custom field values to the Orders list and added a Customers section.
 * Fixed product page 404 errors by refreshing rewrite rules during activation.
 
 = 1.2.0 =
 * Automatically created the Shop, Cart, and Checkout pages on plugin activation.
-* Added the `[felipix_checkout]` cart checkout page and a checkout button to the cart.
+* Added the `[fpay_checkout]` cart checkout page and a checkout button to the cart.
 * Added a Checkout page setting.
 
 = 1.1.0 =
 * Added product image galleries, short descriptions, and quantity/stock controls.
-* Added a shopping cart, Add to cart button, and `[felipix_cart]` page.
+* Added a shopping cart, Add to cart button, and `[fpay_cart]` page.
 * Added a donation notice to the product list.
 
 = 1.0.0 =

@@ -1,6 +1,6 @@
 /* Felipenor PIX Mercado Pago — estilos do admin */
 
-.felipix-gallery__list {
+.fpay-gallery__list {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
@@ -9,7 +9,7 @@
 	list-style: none;
 }
 
-.felipix-gallery__list li {
+.fpay-gallery__list li {
 	position: relative;
 	width: 90px;
 	height: 90px;
@@ -19,14 +19,14 @@
 	background: #f6f7f7;
 }
 
-.felipix-gallery__list li img {
+.fpay-gallery__list li img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	display: block;
 }
 
-.felipix-gallery__remove {
+.fpay-gallery__remove {
 	position: absolute;
 	top: 2px;
 	right: 2px;
@@ -42,10 +42,10 @@
 	padding: 0;
 }
 
-.felipix-gallery__remove:hover {
+.fpay-gallery__remove:hover {
 	background: #d63638;
 }
 
-.felipix-donation {
+.fpay-donation {
 	border-left-color: #009ee3;
 }

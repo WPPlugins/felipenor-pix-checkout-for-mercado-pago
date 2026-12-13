@@ -10,11 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
-require FELIPIX_DIR . 'templates/customer-styles.php';
+require FPAY_DIR . 'templates/customer-styles.php';
 ?>
-<main id="primary" class="site-main felipix-plugin-page-template felipix-customer-login-template" role="main">
-	<div class="felipix-plugin-page-template__inner">
-		<?php echo do_shortcode( '[felipix_login_cliente]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+<main id="primary" class="site-main fpay-plugin-page-template fpay-customer-login-template" role="main">
+	<div class="fpay-plugin-page-template__inner">
+		<?php echo do_shortcode( '[fpay_login_cliente]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
 </main>
 <?php

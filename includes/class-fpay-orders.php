@@ -12,32 +12,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Camada de dados e integração dos pedidos PIX.
  */
-class FELIPIX_Orders {
+class FPAY_Orders {
 
 	/**
 	 * Grupo de cache exclusivo das leituras de pedidos.
 	 *
 	 * @var string
 	 */
-	const CACHE_GROUP = 'felipix_orders';
+	const CACHE_GROUP = 'fpay_orders';
 
 	/**
 	 * Construtor: registra hooks.
 	 */
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 20 );
-		add_action( 'admin_post_felipix_delete_order', array( $this, 'handle_delete_order' ) );
-		add_action( 'admin_post_felipix_update_order_status', array( $this, 'handle_update_order_status' ) );
-		add_action( 'admin_post_felipix_update_fulfillment', array( $this, 'handle_update_fulfillment' ) );
-		add_action( 'admin_post_felipix_update_customer', array( $this, 'handle_update_customer' ) );
-		add_action( 'admin_post_felipix_delete_customer', array( $this, 'handle_delete_customer' ) );
+		add_action( 'admin_post_fpay_delete_order', array( $this, 'handle_delete_order' ) );
+		add_action( 'admin_post_fpay_update_order_status', array( $this, 'handle_update_order_status' ) );
+		add_action( 'admin_post_fpay_update_fulfillment', array( $this, 'handle_update_fulfillment' ) );
+		add_action( 'admin_post_fpay_update_customer', array( $this, 'handle_update_customer' ) );
+		add_action( 'admin_post_fpay_delete_customer', array( $this, 'handle_delete_customer' ) );
 		add_action( 'admin_notices', array( $this, 'order_delete_notice' ) );
 		add_action( 'admin_notices', array( $this, 'order_status_notice' ) );
 		add_action( 'admin_notices', array( $this, 'fulfillment_notice' ) );
 		add_action( 'admin_notices', array( $this, 'customer_action_notice' ) );
 		add_action( 'rest_api_init', array( $this, 'register_webhook' ) );
-		add_action( 'wp_ajax_felipix_status', array( $this, 'ajax_status' ) );
-		add_action( 'wp_ajax_nopriv_felipix_status', array( $this, 'ajax_status' ) );
+		add_action( 'wp_ajax_fpay_status', array( $this, 'ajax_status' ) );
+		add_action( 'wp_ajax_nopriv_fpay_status', array( $this, 'ajax_status' ) );
 	}
 
 	/**
@@ -46,7 +46,7 @@ class FELIPIX_Orders {
 	 * @return string
 	 */
 	public static function table() {
-		return FELIPIX_Install::table_name();
+		return FPAY_Install::table_name();
 	}
 
 	/**
@@ -56,8 +56,8 @@ class FELIPIX_Orders {
 	 * @return string
 	 */
 	private static function cache_key( $suffix ) {
-		$version = (string) get_option( 'felipix_orders_cache_version', '0' );
-		return 'felipix_orders_' . md5( $version . '|' . $suffix );
+		$version = (string) get_option( 'fpay_orders_cache_version', '0' );
+		return 'fpay_orders_' . md5( $version . '|' . $suffix );
 	}
 
 	/**
@@ -66,7 +66,7 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	private static function invalidate_cache() {
-		update_option( 'felipix_orders_cache_version', (string) microtime( true ), false );
+		update_option( 'fpay_orders_cache_version', (string) microtime( true ), false );
 	}
 
 	/**
@@ -131,7 +131,7 @@ class FELIPIX_Orders {
 	public static function create_order( $data ) {
 		global $wpdb;
 
-		$order_key = 'FELIPIX-' . strtoupper( wp_generate_uuid4() );
+		$order_key = 'FPAY-' . strtoupper( wp_generate_uuid4() );
 		$now       = current_time( 'mysql' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Writes use the plugin's own custom table.
@@ -165,7 +165,7 @@ class FELIPIX_Orders {
 		);
 
 		if ( ! $inserted ) {
-			return new WP_Error( 'felipix_db_error', 'Não foi possível salvar o pedido.' );
+			return new WP_Error( 'fpay_db_error', 'Não foi possível salvar o pedido.' );
 		}
 
 		self::invalidate_cache();
@@ -283,10 +283,10 @@ class FELIPIX_Orders {
 	public static function request_refund( $order_id, $user_id, $note = '' ) {
 		$order = self::get_by_id( $order_id );
 		if ( ! $order || (int) $order['user_id'] !== absint( $user_id ) ) {
-			return new WP_Error( 'felipix_refund_not_allowed', 'Pedido não encontrado para esta conta.' );
+			return new WP_Error( 'fpay_refund_not_allowed', 'Pedido não encontrado para esta conta.' );
 		}
 		if ( 'paid' !== $order['status'] ) {
-			return new WP_Error( 'felipix_refund_unavailable', 'O reembolso pode ser solicitado somente para pedidos pagos.' );
+			return new WP_Error( 'fpay_refund_unavailable', 'O reembolso pode ser solicitado somente para pedidos pagos.' );
 		}
 
 		return self::update_order(
@@ -356,10 +356,10 @@ class FELIPIX_Orders {
 	public static function unread_orders_count() {
 		$latest_orders = self::get_orders( 1 );
 		$latest_id     = ! empty( $latest_orders[0]['id'] ) ? absint( $latest_orders[0]['id'] ) : 0;
-		$seen_id       = get_option( 'felipix_orders_last_seen_id', false );
+		$seen_id       = get_option( 'fpay_orders_last_seen_id', false );
 
 		if ( false === $seen_id ) {
-			update_option( 'felipix_orders_last_seen_id', $latest_id, false );
+			update_option( 'fpay_orders_last_seen_id', $latest_id, false );
 			return 0;
 		}
 
@@ -382,7 +382,7 @@ class FELIPIX_Orders {
 	public static function mark_orders_seen() {
 		$latest_orders = self::get_orders( 1 );
 		$latest_id     = ! empty( $latest_orders[0]['id'] ) ? absint( $latest_orders[0]['id'] ) : 0;
-		update_option( 'felipix_orders_last_seen_id', $latest_id, false );
+		update_option( 'fpay_orders_last_seen_id', $latest_id, false );
 	}
 
 	/**
@@ -577,7 +577,7 @@ class FELIPIX_Orders {
 			'callback'            => array( $this, 'handle_webhook' ),
 			'permission_callback' => '__return_true',
 		);
-		register_rest_route( 'felipix/v1', '/webhook', $route_args );
+		register_rest_route( 'fpay/v1', '/webhook', $route_args );
 
 		// Mantém notificações PIX já criadas em versões anteriores funcionando.
 		$legacy_namespace = 'f' . 'pm/v1';
@@ -590,7 +590,7 @@ class FELIPIX_Orders {
 	 * @return string
 	 */
 	public static function webhook_url() {
-		return rest_url( 'felipix/v1/webhook' );
+		return rest_url( 'fpay/v1/webhook' );
 	}
 
 	/**
@@ -618,7 +618,7 @@ class FELIPIX_Orders {
 			return new WP_REST_Response( array( 'ok' => true, 'ignored' => 'sem_id' ), 200 );
 		}
 
-		$payment = FELIPIX_MercadoPago::get_payment( $payment_id );
+		$payment = FPAY_MercadoPago::get_payment( $payment_id );
 		if ( is_wp_error( $payment ) ) {
 			return new WP_REST_Response( array( 'ok' => false, 'error' => $payment->get_error_message() ), 200 );
 		}
@@ -647,7 +647,7 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function apply_payment( $order, $payment ) {
-		$pix        = FELIPIX_MercadoPago::extract_pix_data( $payment );
+		$pix        = FPAY_MercadoPago::extract_pix_data( $payment );
 		$local_stat = self::map_status( isset( $payment['status'] ) ? $payment['status'] : 'pending' );
 
 		self::update_order(
@@ -668,7 +668,7 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function ajax_status() {
-		check_ajax_referer( 'felipix_nonce', 'nonce' );
+		check_ajax_referer( 'fpay_nonce', 'nonce' );
 
 		$order_key = isset( $_POST['order_key'] ) ? sanitize_text_field( wp_unslash( $_POST['order_key'] ) ) : '';
 		if ( '' === $order_key ) {
@@ -682,7 +682,7 @@ class FELIPIX_Orders {
 
 		// Reconsulta a API apenas enquanto o pagamento está pendente.
 		if ( 'pending' === $order['status'] && ! empty( $order['mp_payment_id'] ) ) {
-			$payment = FELIPIX_MercadoPago::get_payment( $order['mp_payment_id'] );
+			$payment = FPAY_MercadoPago::get_payment( $order['mp_payment_id'] );
 			if ( ! is_wp_error( $payment ) ) {
 				$this->apply_payment( $order, $payment );
 				$order = self::get_by_key( $order_key );
@@ -719,19 +719,19 @@ class FELIPIX_Orders {
 			wp_die( esc_html__( 'Você não tem permissão para excluir pedidos.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
-		check_admin_referer( 'felipix_delete_order' );
-		$order_id = isset( $_POST['felipix_order_id'] ) ? absint( $_POST['felipix_order_id'] ) : 0;
+		check_admin_referer( 'fpay_delete_order' );
+		$order_id = isset( $_POST['fpay_order_id'] ) ? absint( $_POST['fpay_order_id'] ) : 0;
 		if ( ! $order_id ) {
 			wp_die( esc_html__( 'Pedido inválido.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
 		$redirect = wp_get_referer();
 		if ( ! $redirect ) {
-			$redirect = admin_url( 'admin.php?page=felipix-orders' );
+			$redirect = admin_url( 'admin.php?page=fpay-orders' );
 		}
 
 		$notice = self::delete_order( $order_id ) ? 'deleted' : 'error';
-		wp_safe_redirect( add_query_arg( array( 'felipix_order_delete' => $notice, '_felipix_notice' => wp_create_nonce( 'felipix_order_delete_notice' ) ), $redirect ) );
+		wp_safe_redirect( add_query_arg( array( 'fpay_order_delete' => $notice, '_fpay_notice' => wp_create_nonce( 'fpay_order_delete_notice' ) ), $redirect ) );
 		exit;
 	}
 
@@ -741,11 +741,11 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function order_delete_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['felipix_order_delete'], $_GET['_felipix_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_order_delete_notice' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['fpay_order_delete'], $_GET['_fpay_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_order_delete_notice' ) ) {
 			return;
 		}
 
-		$result = sanitize_key( wp_unslash( $_GET['felipix_order_delete'] ) );
+		$result = sanitize_key( wp_unslash( $_GET['fpay_order_delete'] ) );
 		if ( 'deleted' === $result ) {
 			echo '<div class="notice notice-success is-dismissible"><p>Pedido apagado permanentemente.</p></div>';
 		} elseif ( 'error' === $result ) {
@@ -759,11 +759,11 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function customer_action_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['felipix_customer_action'], $_GET['_felipix_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_customer_notice' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['fpay_customer_action'], $_GET['_fpay_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_customer_notice' ) ) {
 			return;
 		}
 
-		$action = sanitize_key( wp_unslash( $_GET['felipix_customer_action'] ) );
+		$action = sanitize_key( wp_unslash( $_GET['fpay_customer_action'] ) );
 		if ( 'updated' === $action ) {
 			echo '<div class="notice notice-success is-dismissible"><p>Dados do cliente atualizados em seus pedidos.</p></div>';
 		} elseif ( 'deleted' === $action ) {
@@ -783,9 +783,9 @@ class FELIPIX_Orders {
 			wp_die( esc_html__( 'Você não tem permissão para atualizar pedidos.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
-		check_admin_referer( 'felipix_update_order_status' );
-		$order_id = isset( $_POST['felipix_order_id'] ) ? absint( $_POST['felipix_order_id'] ) : 0;
-		$status   = isset( $_POST['felipix_order_status'] ) ? sanitize_key( wp_unslash( $_POST['felipix_order_status'] ) ) : '';
+		check_admin_referer( 'fpay_update_order_status' );
+		$order_id = isset( $_POST['fpay_order_id'] ) ? absint( $_POST['fpay_order_id'] ) : 0;
+		$status   = isset( $_POST['fpay_order_status'] ) ? sanitize_key( wp_unslash( $_POST['fpay_order_status'] ) ) : '';
 		$labels   = self::status_labels();
 		if ( ! $order_id || ! isset( $labels[ $status ] ) ) {
 			wp_die( esc_html__( 'Pedido ou status inválido.', 'felipenor-pix-checkout-for-mercado-pago' ) );
@@ -793,7 +793,7 @@ class FELIPIX_Orders {
 
 		$redirect = wp_get_referer();
 		if ( ! $redirect ) {
-			$redirect = admin_url( 'admin.php?page=felipix-orders' );
+			$redirect = admin_url( 'admin.php?page=fpay-orders' );
 		}
 
 		$order  = self::get_by_id( $order_id );
@@ -802,7 +802,7 @@ class FELIPIX_Orders {
 			$updated = self::update_order( $order_id, array( 'status' => $status ) );
 		}
 
-		wp_safe_redirect( add_query_arg( array( 'felipix_order_status' => $updated ? 'updated' : 'error', '_felipix_notice' => wp_create_nonce( 'felipix_order_status_notice' ) ), $redirect ) );
+		wp_safe_redirect( add_query_arg( array( 'fpay_order_status' => $updated ? 'updated' : 'error', '_fpay_notice' => wp_create_nonce( 'fpay_order_status_notice' ) ), $redirect ) );
 		exit;
 	}
 
@@ -815,10 +815,10 @@ class FELIPIX_Orders {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Você não tem permissão para atualizar entregas.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
-		check_admin_referer( 'felipix_update_fulfillment' );
+		check_admin_referer( 'fpay_update_fulfillment' );
 
-		$order_id = isset( $_POST['felipix_order_id'] ) ? absint( $_POST['felipix_order_id'] ) : 0;
-		$status   = isset( $_POST['felipix_fulfillment_status'] ) ? sanitize_key( wp_unslash( $_POST['felipix_fulfillment_status'] ) ) : '';
+		$order_id = isset( $_POST['fpay_order_id'] ) ? absint( $_POST['fpay_order_id'] ) : 0;
+		$status   = isset( $_POST['fpay_fulfillment_status'] ) ? sanitize_key( wp_unslash( $_POST['fpay_fulfillment_status'] ) ) : '';
 		$labels   = self::fulfillment_labels();
 		if ( ! $order_id || ! isset( $labels[ $status ] ) ) {
 			wp_die( esc_html__( 'Pedido ou status de entrega inválido.', 'felipenor-pix-checkout-for-mercado-pago' ) );
@@ -828,13 +828,13 @@ class FELIPIX_Orders {
 			$order_id,
 			array(
 				'fulfillment_status' => $status,
-				'tracking_code'      => isset( $_POST['felipix_tracking_code'] ) ? sanitize_text_field( wp_unslash( $_POST['felipix_tracking_code'] ) ) : '',
-				'tracking_location'  => isset( $_POST['felipix_tracking_location'] ) ? sanitize_text_field( wp_unslash( $_POST['felipix_tracking_location'] ) ) : '',
-				'tracking_note'      => isset( $_POST['felipix_tracking_note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['felipix_tracking_note'] ) ) : '',
+				'tracking_code'      => isset( $_POST['fpay_tracking_code'] ) ? sanitize_text_field( wp_unslash( $_POST['fpay_tracking_code'] ) ) : '',
+				'tracking_location'  => isset( $_POST['fpay_tracking_location'] ) ? sanitize_text_field( wp_unslash( $_POST['fpay_tracking_location'] ) ) : '',
+				'tracking_note'      => isset( $_POST['fpay_tracking_note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['fpay_tracking_note'] ) ) : '',
 			)
 		);
 
-		wp_safe_redirect( add_query_arg( array( 'felipix_fulfillment' => $updated ? 'updated' : 'error', '_felipix_notice' => wp_create_nonce( 'felipix_fulfillment_notice' ) ), admin_url( 'admin.php?page=felipix-orders' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'fpay_fulfillment' => $updated ? 'updated' : 'error', '_fpay_notice' => wp_create_nonce( 'fpay_fulfillment_notice' ) ), admin_url( 'admin.php?page=fpay-orders' ) ) );
 		exit;
 	}
 
@@ -852,16 +852,16 @@ class FELIPIX_Orders {
 		$status = isset( $order['fulfillment_status'] ) ? $order['fulfillment_status'] : 'processing';
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="min-width:190px;">
-			<input type="hidden" name="action" value="felipix_update_fulfillment" />
-			<input type="hidden" name="felipix_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
-			<?php wp_nonce_field( 'felipix_update_fulfillment' ); ?>
-			<select name="felipix_fulfillment_status" aria-label="Status da entrega">
+			<input type="hidden" name="action" value="fpay_update_fulfillment" />
+			<input type="hidden" name="fpay_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
+			<?php wp_nonce_field( 'fpay_update_fulfillment' ); ?>
+			<select name="fpay_fulfillment_status" aria-label="Status da entrega">
 				<?php foreach ( self::fulfillment_labels() as $value => $label ) : ?><option value="<?php echo esc_attr( $value ); ?>" <?php selected( $status, $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
 			</select>
 			<label style="display:block;margin-top:6px;font-weight:600;">Onde está o produto?</label>
-			<input type="text" name="felipix_tracking_location" value="<?php echo esc_attr( isset( $order['tracking_location'] ) ? $order['tracking_location'] : '' ); ?>" placeholder="Ex.: Centro de distribuição de Rio Branco" style="width:100%;margin-top:4px;" />
-			<input type="text" name="felipix_tracking_code" value="<?php echo esc_attr( isset( $order['tracking_code'] ) ? $order['tracking_code'] : '' ); ?>" placeholder="Código de rastreio" style="width:100%;margin-top:4px;" />
-			<textarea name="felipix_tracking_note" rows="2" placeholder="Mensagem ou observação para o cliente" style="width:100%;margin-top:4px;"><?php echo esc_textarea( isset( $order['tracking_note'] ) ? $order['tracking_note'] : '' ); ?></textarea>
+			<input type="text" name="fpay_tracking_location" value="<?php echo esc_attr( isset( $order['tracking_location'] ) ? $order['tracking_location'] : '' ); ?>" placeholder="Ex.: Centro de distribuição de Rio Branco" style="width:100%;margin-top:4px;" />
+			<input type="text" name="fpay_tracking_code" value="<?php echo esc_attr( isset( $order['tracking_code'] ) ? $order['tracking_code'] : '' ); ?>" placeholder="Código de rastreio" style="width:100%;margin-top:4px;" />
+			<textarea name="fpay_tracking_note" rows="2" placeholder="Mensagem ou observação para o cliente" style="width:100%;margin-top:4px;"><?php echo esc_textarea( isset( $order['tracking_note'] ) ? $order['tracking_note'] : '' ); ?></textarea>
 			<button type="submit" class="button" style="margin-top:4px;">Atualizar entrega</button>
 		</form>
 		<?php
@@ -873,11 +873,11 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function order_status_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['felipix_order_status'], $_GET['_felipix_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_order_status_notice' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['fpay_order_status'], $_GET['_fpay_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_order_status_notice' ) ) {
 			return;
 		}
 
-		$result = sanitize_key( wp_unslash( $_GET['felipix_order_status'] ) );
+		$result = sanitize_key( wp_unslash( $_GET['fpay_order_status'] ) );
 		if ( 'updated' === $result ) {
 			echo '<div class="notice notice-success is-dismissible"><p>Status do pedido atualizado. Pedidos marcados como pagos entram no faturamento do Painel.</p></div>';
 		} elseif ( 'error' === $result ) {
@@ -891,11 +891,11 @@ class FELIPIX_Orders {
 	 * @return void
 	 */
 	public function fulfillment_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['felipix_fulfillment'], $_GET['_felipix_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_felipix_notice'] ) ), 'felipix_fulfillment_notice' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['fpay_fulfillment'], $_GET['_fpay_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_fpay_notice'] ) ), 'fpay_fulfillment_notice' ) ) {
 			return;
 		}
 
-		$result = sanitize_key( wp_unslash( $_GET['felipix_fulfillment'] ) );
+		$result = sanitize_key( wp_unslash( $_GET['fpay_fulfillment'] ) );
 		if ( 'updated' === $result ) {
 			echo '<div class="notice notice-success is-dismissible"><p>Informações de entrega atualizadas.</p></div>';
 		} elseif ( 'error' === $result ) {
@@ -913,9 +913,9 @@ class FELIPIX_Orders {
 			wp_die( esc_html__( 'Você não tem permissão para editar clientes.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
-		check_admin_referer( 'felipix_update_customer' );
-		$current_email = isset( $_POST['felipix_current_email'] ) ? sanitize_email( wp_unslash( $_POST['felipix_current_email'] ) ) : '';
-		$email         = isset( $_POST['felipix_customer_email'] ) ? sanitize_email( wp_unslash( $_POST['felipix_customer_email'] ) ) : '';
+		check_admin_referer( 'fpay_update_customer' );
+		$current_email = isset( $_POST['fpay_current_email'] ) ? sanitize_email( wp_unslash( $_POST['fpay_current_email'] ) ) : '';
+		$email         = isset( $_POST['fpay_customer_email'] ) ? sanitize_email( wp_unslash( $_POST['fpay_customer_email'] ) ) : '';
 		if ( ! is_email( $current_email ) || ! is_email( $email ) ) {
 			wp_die( esc_html__( 'Informe um e-mail válido.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
@@ -923,13 +923,13 @@ class FELIPIX_Orders {
 		$updated = self::update_customer(
 			$current_email,
 			array(
-				'payer_name'  => isset( $_POST['felipix_customer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['felipix_customer_name'] ) ) : '',
+				'payer_name'  => isset( $_POST['fpay_customer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['fpay_customer_name'] ) ) : '',
 				'payer_email' => $email,
-				'payer_doc'   => isset( $_POST['felipix_customer_doc'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['felipix_customer_doc'] ) ) ) : '',
+				'payer_doc'   => isset( $_POST['fpay_customer_doc'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['fpay_customer_doc'] ) ) ) : '',
 			)
 		);
 
-		wp_safe_redirect( add_query_arg( array( 'felipix_customer_action' => $updated ? 'updated' : 'error', '_felipix_notice' => wp_create_nonce( 'felipix_customer_notice' ) ), admin_url( 'admin.php?page=felipix-customers' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'fpay_customer_action' => $updated ? 'updated' : 'error', '_fpay_notice' => wp_create_nonce( 'fpay_customer_notice' ) ), admin_url( 'admin.php?page=fpay-customers' ) ) );
 		exit;
 	}
 
@@ -943,14 +943,14 @@ class FELIPIX_Orders {
 			wp_die( esc_html__( 'Você não tem permissão para apagar clientes.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
-		check_admin_referer( 'felipix_delete_customer' );
-		$email = isset( $_POST['felipix_customer_email'] ) ? sanitize_email( wp_unslash( $_POST['felipix_customer_email'] ) ) : '';
+		check_admin_referer( 'fpay_delete_customer' );
+		$email = isset( $_POST['fpay_customer_email'] ) ? sanitize_email( wp_unslash( $_POST['fpay_customer_email'] ) ) : '';
 		if ( ! is_email( $email ) ) {
 			wp_die( esc_html__( 'Cliente inválido.', 'felipenor-pix-checkout-for-mercado-pago' ) );
 		}
 
 		$deleted = self::delete_customer( $email );
-		wp_safe_redirect( add_query_arg( array( 'felipix_customer_action' => $deleted ? 'deleted' : 'error', '_felipix_notice' => wp_create_nonce( 'felipix_customer_notice' ) ), admin_url( 'admin.php?page=felipix-customers' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'fpay_customer_action' => $deleted ? 'deleted' : 'error', '_fpay_notice' => wp_create_nonce( 'fpay_customer_notice' ) ), admin_url( 'admin.php?page=fpay-customers' ) ) );
 		exit;
 	}
 
@@ -969,10 +969,10 @@ class FELIPIX_Orders {
 		}
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="felipix_update_order_status" />
-			<input type="hidden" name="felipix_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
-			<?php wp_nonce_field( 'felipix_update_order_status' ); ?>
-			<select name="felipix_order_status" aria-label="Status do pedido">
+			<input type="hidden" name="action" value="fpay_update_order_status" />
+			<input type="hidden" name="fpay_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
+			<?php wp_nonce_field( 'fpay_update_order_status' ); ?>
+			<select name="fpay_order_status" aria-label="Status do pedido">
 				<?php foreach ( $labels as $value => $label ) : ?>
 					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $status, $value ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
@@ -995,9 +995,9 @@ class FELIPIX_Orders {
 		}
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;">
-			<input type="hidden" name="action" value="felipix_delete_order" />
-			<input type="hidden" name="felipix_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
-			<?php wp_nonce_field( 'felipix_delete_order' ); ?>
+			<input type="hidden" name="action" value="fpay_delete_order" />
+			<input type="hidden" name="fpay_order_id" value="<?php echo esc_attr( (string) $order_id ); ?>" />
+			<?php wp_nonce_field( 'fpay_delete_order' ); ?>
 			<button type="submit" class="button button-link-delete" onclick="return window.confirm('Tem certeza? Este pedido será apagado permanentemente.');">Apagar</button>
 		</form>
 		<?php
@@ -1076,11 +1076,11 @@ class FELIPIX_Orders {
 			$menu_title .= sprintf( ' <span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%1$d</span></span>', $new_orders );
 		}
 		add_submenu_page(
-			'felipix-dashboard',
+			'fpay-dashboard',
 			'Pedidos',
 			$menu_title,
 			'manage_options',
-			'felipix-orders',
+			'fpay-orders',
 			array( $this, 'render_admin_page' )
 		);
 	}

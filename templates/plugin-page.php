@@ -11,8 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 ?>
-<main id="primary" class="site-main felipix-plugin-page-template" role="main">
-	<div class="felipix-plugin-page-template__inner">
+<main id="primary" class="site-main fpay-plugin-page-template" role="main">
+	<div class="fpay-plugin-page-template__inner">
 		<?php
 		while ( have_posts() ) {
 			the_post();
