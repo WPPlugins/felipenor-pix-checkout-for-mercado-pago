@@ -241,9 +241,16 @@ class FELIPIX_Install {
 
 		foreach ( $pages as $key => $page ) {
 			$page_id = (int) get_option( $page['option'] );
-			if ( $page_id && 'trash' !== get_post_status( $page_id ) && 'page' === get_post_type( $page_id ) ) {
+			if ( self::is_plugin_owned_page( $page_id, $page ) ) {
 				$created[ $key ] = $page_id;
 				continue;
+			}
+
+			// Uma instalação antiga pode ter guardado por engano o ID de uma
+			// página de outro plugin. Nunca mantenha essa associação: isso poderia
+			// aplicar o template da loja sobre uma página como a de Membros do BuddyPress.
+			if ( $page_id ) {
+				delete_option( $page['option'] );
 			}
 
 			// Nunca usa, publica ou modifica páginas já existentes, mesmo que tenham
@@ -259,30 +266,76 @@ class FELIPIX_Install {
 		// Vincula as páginas às configurações (sem sobrescrever escolhas do usuário).
 		$settings = FELIPIX_Settings::all();
 
-		if ( empty( $settings['cart_page'] ) && ! empty( $created['cart'] ) ) {
+		if ( ( empty( $settings['cart_page'] ) || ! self::is_any_plugin_page( $settings['cart_page'] ) ) && ! empty( $created['cart'] ) ) {
 			$settings['cart_page'] = $created['cart'];
 		}
-		if ( empty( $settings['shop_page'] ) && ! empty( $created['shop'] ) ) {
+		if ( ( empty( $settings['shop_page'] ) || ! self::is_any_plugin_page( $settings['shop_page'] ) ) && ! empty( $created['shop'] ) ) {
 			$settings['shop_page'] = $created['shop'];
 		}
-		if ( empty( $settings['checkout_page'] ) && ! empty( $created['checkout_fresh'] ) ) {
+		if ( ( empty( $settings['checkout_page'] ) || ! self::is_any_plugin_page( $settings['checkout_page'] ) ) && ! empty( $created['checkout_fresh'] ) ) {
 			$settings['checkout_page'] = $created['checkout_fresh'];
 		}
-		if ( empty( $settings['customer_portal_page'] ) && ! empty( $created['customer_portal_fresh'] ) ) {
+		if ( ( empty( $settings['customer_portal_page'] ) || ! self::is_any_plugin_page( $settings['customer_portal_page'] ) ) && ! empty( $created['customer_portal_fresh'] ) ) {
 			$settings['customer_portal_page'] = $created['customer_portal_fresh'];
 		}
-		if ( empty( $settings['customer_login_page'] ) && ! empty( $created['customer_login_public'] ) ) {
+		if ( ( empty( $settings['customer_login_page'] ) || ! self::is_any_plugin_page( $settings['customer_login_page'] ) ) && ! empty( $created['customer_login_public'] ) ) {
 			$settings['customer_login_page'] = $created['customer_login_public'];
 		}
-		if ( empty( $settings['customer_recovery_page'] ) && ! empty( $created['customer_recovery'] ) ) {
+		if ( ( empty( $settings['customer_recovery_page'] ) || ! self::is_any_plugin_page( $settings['customer_recovery_page'] ) ) && ! empty( $created['customer_recovery'] ) ) {
 			$settings['customer_recovery_page'] = $created['customer_recovery'];
 		}
-		if ( empty( $settings['customer_reset_page'] ) && ! empty( $created['customer_reset'] ) ) {
+		if ( ( empty( $settings['customer_reset_page'] ) || ! self::is_any_plugin_page( $settings['customer_reset_page'] ) ) && ! empty( $created['customer_reset'] ) ) {
 			$settings['customer_reset_page'] = $created['customer_reset'];
 		}
 
 		update_option( FELIPIX_Settings::OPTION, $settings );
 		update_option( 'felipix_page_conflicts', $conflicts );
+	}
+
+	/**
+	 * Confirma que uma página armazenada nas opções realmente pertence ao plugin.
+	 *
+	 * @param int   $page_id ID da página.
+	 * @param array $page    Definição da página do plugin.
+	 * @return bool
+	 */
+	private static function is_plugin_owned_page( $page_id, $page ) {
+		$page_id = (int) $page_id;
+		if ( ! $page_id || 'trash' === get_post_status( $page_id ) || 'page' !== get_post_type( $page_id ) ) {
+			return false;
+		}
+
+		$post = get_post( $page_id );
+		if ( ! $post instanceof WP_Post ) {
+			return false;
+		}
+
+		$managed_by = (string) get_post_meta( $page_id, '_felipix_managed_page', true );
+		if ( sanitize_key( $page['option'] ) === $managed_by ) {
+			return true;
+		}
+
+		// Também mantém páginas que o administrador criou manualmente com um
+		// shortcode Felipenor PIX, sem adotar páginas de terceiros.
+		return false !== strpos( $post->post_content, '[felipix_' );
+	}
+
+	/**
+	 * Confirma que uma página apontada pelas configurações contém um shortcode
+	 * Felipenor PIX ou foi criada e marcada pelo plugin.
+	 *
+	 * @param int $page_id ID da página.
+	 * @return bool
+	 */
+	private static function is_any_plugin_page( $page_id ) {
+		$page_id = (int) $page_id;
+		$post    = get_post( $page_id );
+		if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || 'trash' === $post->post_status ) {
+			return false;
+		}
+
+		$managed_by = (string) get_post_meta( $page_id, '_felipix_managed_page', true );
+		return 0 === strpos( $managed_by, 'felipix_' ) || false !== strpos( $post->post_content, '[felipix_' );
 	}
 
 	/**

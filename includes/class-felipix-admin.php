@@ -931,6 +931,7 @@ class FELIPIX_Admin {
 				<a href="https://livepix.gg/felipenor" target="_blank" rel="noopener"><strong>https://livepix.gg/felipenor</strong></a>,
 				pois disponibilizamos ele de graça, mas precisamos de ajuda para cobrir custos. Caso você queira contribuir com o projeto, toda ajuda é bem-vinda e ficaremos muito felizes. 💚 Caso deseje conhecer mais sobre o criador do plugin,
 				<a href="https://linkbio.co/Felipenor" target="_blank" rel="noopener">clique aqui</a>.
+				<a class="button button-primary" style="margin-left:8px" href="https://wordpress.org/support/plugin/felipenor-pix-checkout-for-mercado-pago/reviews/" target="_blank" rel="noopener">Avaliar o plugin</a>
 			</p>
 		</div>
 		<?php

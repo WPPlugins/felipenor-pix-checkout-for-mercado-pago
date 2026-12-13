@@ -48,6 +48,9 @@ class FELIPIX_Settings {
 			'access_token'      => '',
 			'test_public_key'   => '',
 			'test_access_token' => '',
+			// Meios de pagamento são validados novamente no servidor antes de criar a cobrança.
+			'payment_methods'   => array( 'pix', 'credit_card', 'boleto' ),
+			'max_installments'  => 12,
 			'store_name'        => get_bloginfo( 'name' ),
 			'shop_page'         => 0,
 			'cart_page'         => 0,
@@ -307,6 +310,22 @@ class FELIPIX_Settings {
 		);
 
 		add_settings_field(
+			'felipix_payment_methods',
+			'Formas de pagamento',
+			array( $this, 'field_payment_methods' ),
+			'felipix-settings',
+			'felipix_mp_section'
+		);
+
+		add_settings_field(
+			'felipix_max_installments',
+			'Parcelamento no cartão',
+			array( $this, 'field_max_installments' ),
+			'felipix-settings',
+			'felipix_mp_section'
+		);
+
+		add_settings_field(
 			'felipix_cart_page',
 			'Página do carrinho',
 			array( $this, 'field_cart_page' ),
@@ -397,6 +416,28 @@ class FELIPIX_Settings {
 		echo '<p class="description">Aparece na descrição do pagamento enviado ao Mercado Pago.</p>';
 	}
 
+	/** Renderiza os meios de pagamento que a loja pode disponibilizar. */
+	public function field_payment_methods() {
+		$enabled = self::get( 'payment_methods', array( 'pix' ) );
+		$enabled = is_array( $enabled ) ? $enabled : array( 'pix' );
+		$options = array(
+			'pix'         => 'PIX imediato',
+			'credit_card' => 'Cartão de crédito e débito disponível na conta',
+			'boleto'      => 'Boleto bancário',
+		);
+		foreach ( $options as $key => $label ) {
+			echo '<label style="display:block;margin:4px 0"><input type="checkbox" name="' . esc_attr( self::OPTION ) . '[payment_methods][]" value="' . esc_attr( $key ) . '" ' . checked( in_array( $key, $enabled, true ), true, false ) . ' /> ' . esc_html( $label ) . '</label>';
+		}
+		echo '<p class="description">PIX é processado no site. Cartão e boleto abrem o Checkout Pro oficial do Mercado Pago, que mostra somente os meios liberados para a sua conta.</p>';
+	}
+
+	/** Renderiza o limite de parcelamento enviado ao Mercado Pago. */
+	public function field_max_installments() {
+		$value = max( 1, min( 24, absint( self::get( 'max_installments', 12 ) ) ) );
+		echo '<input type="number" min="1" max="24" name="' . esc_attr( self::OPTION ) . '[max_installments]" value="' . esc_attr( (string) $value ) . '" /> vezes';
+		echo '<p class="description">O Mercado Pago mostra apenas as parcelas realmente aprovadas para o cartão, valor e sua conta. Juros, quando houver, são informados por ele antes do pagamento.</p>';
+	}
+
 	/**
 	 * Campo: página do carrinho.
 	 *
@@ -458,6 +499,14 @@ class FELIPIX_Settings {
 		$out['test_public_key']   = isset( $input['test_public_key'] ) ? sanitize_text_field( $input['test_public_key'] ) : '';
 		$out['test_access_token'] = isset( $input['test_access_token'] ) ? sanitize_text_field( $input['test_access_token'] ) : '';
 		$out['store_name']        = isset( $input['store_name'] ) ? sanitize_text_field( $input['store_name'] ) : get_bloginfo( 'name' );
+		$allowed_methods          = array( 'pix', 'credit_card', 'boleto' );
+		$payment_methods          = isset( $input['payment_methods'] ) && is_array( $input['payment_methods'] ) ? array_map( 'sanitize_key', wp_unslash( $input['payment_methods'] ) ) : array();
+		$out['payment_methods']   = array_values( array_intersect( $allowed_methods, $payment_methods ) );
+		if ( empty( $out['payment_methods'] ) ) {
+			add_settings_error( self::OPTION, 'felipix_payment_methods', 'Selecione pelo menos uma forma de pagamento.' );
+			$out['payment_methods'] = array( 'pix' );
+		}
+		$out['max_installments']  = isset( $input['max_installments'] ) ? max( 1, min( 24, absint( $input['max_installments'] ) ) ) : 12;
 		// Cada página pode ser escolhida em um formulário separado. Preservar as
 		// demais escolhas impede que uma seleção apague as outras.
 		$out['cart_page']         = isset( $input['cart_page'] ) ? absint( $input['cart_page'] ) : (int) $out['cart_page'];

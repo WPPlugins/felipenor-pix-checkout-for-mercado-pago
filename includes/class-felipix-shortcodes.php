@@ -122,7 +122,9 @@ class FELIPIX_Shortcodes {
 
 		if ( 'checkout' === $page ) {
 			$page_id = (int) FELIPIX_Settings::get( 'checkout_page' );
-			return $page_id === (int) $post->ID || has_shortcode( $post->post_content, 'felipix_checkout' ) || has_shortcode( $post->post_content, 'felipix_checkout_novo' );
+			return ( $page_id === (int) $post->ID && $this->is_managed_plugin_page( $post ) )
+				|| has_shortcode( $post->post_content, 'felipix_checkout' )
+				|| has_shortcode( $post->post_content, 'felipix_checkout_novo' );
 		}
 
 		if ( 'customer_area' === $page ) {
@@ -131,7 +133,7 @@ class FELIPIX_Shortcodes {
 				(int) get_option( 'felipix_page_customer_portal' ),
 				(int) get_option( 'felipix_page_customer_area' ),
 			);
-			return in_array( (int) $post->ID, $page_ids, true )
+			return ( in_array( (int) $post->ID, $page_ids, true ) && $this->is_managed_plugin_page( $post ) )
 				|| has_shortcode( $post->post_content, 'felipix_portal_cliente_novo' )
 				|| has_shortcode( $post->post_content, 'felipix_portal_cliente' )
 				|| has_shortcode( $post->post_content, 'felipix_area_cliente' );
@@ -143,7 +145,7 @@ class FELIPIX_Shortcodes {
 				(int) get_option( 'felipix_page_customer_login' ),
 				(int) get_option( 'felipix_page_customer_login_public' ),
 			);
-			return in_array( (int) $post->ID, $page_ids, true )
+			return ( in_array( (int) $post->ID, $page_ids, true ) && $this->is_managed_plugin_page( $post ) )
 				|| has_shortcode( $post->post_content, 'felipix_login_cliente_novo' )
 				|| has_shortcode( $post->post_content, 'felipix_login_cliente_publico' )
 				|| has_shortcode( $post->post_content, 'felipix_recuperar_senha_cliente' )
@@ -152,6 +154,23 @@ class FELIPIX_Shortcodes {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Verifica se uma página foi criada pelo plugin. Um ID salvo sozinho nunca
+	 * é suficiente, pois instalações antigas podem ter guardado uma página de
+	 * outro plugin, como a página de Membros do BuddyPress.
+	 *
+	 * @param WP_Post $post Página atual.
+	 * @return bool
+	 */
+	private function is_managed_plugin_page( $post ) {
+		if ( ! $post instanceof WP_Post ) {
+			return false;
+		}
+
+		$managed_by = (string) get_post_meta( $post->ID, '_felipix_managed_page', true );
+		return 0 === strpos( $managed_by, 'felipix_' );
 	}
 
 	/**
@@ -229,15 +248,15 @@ class FELIPIX_Shortcodes {
 		$legacy_portals = array( (int) get_option( 'felipix_page_customer_area' ), (int) get_option( 'felipix_page_customer_portal' ) );
 		$legacy_logins  = array( (int) get_option( 'felipix_page_customer_login' ) );
 		$legacy_checkouts = array( (int) get_option( 'felipix_page_checkout' ) );
-		if ( $portal_id && in_array( $current_id, $legacy_portals, true ) ) {
+		if ( $portal_id && in_array( $current_id, $legacy_portals, true ) && $this->is_managed_plugin_page( get_post( $current_id ) ) ) {
 			wp_safe_redirect( get_permalink( $portal_id ), 302 );
 			exit;
 		}
-		if ( $login_id && in_array( $current_id, $legacy_logins, true ) ) {
+		if ( $login_id && in_array( $current_id, $legacy_logins, true ) && $this->is_managed_plugin_page( get_post( $current_id ) ) ) {
 			wp_safe_redirect( get_permalink( $login_id ), 302 );
 			exit;
 		}
-		if ( $checkout_id && in_array( $current_id, $legacy_checkouts, true ) && $current_id !== $checkout_id ) {
+		if ( $checkout_id && in_array( $current_id, $legacy_checkouts, true ) && $current_id !== $checkout_id && $this->is_managed_plugin_page( get_post( $current_id ) ) ) {
 			wp_safe_redirect( get_permalink( $checkout_id ), 302 );
 			exit;
 		}
@@ -506,7 +525,8 @@ class FELIPIX_Shortcodes {
 					</div>
 
 					<?php $this->render_custom_fields(); ?>
-					<button type="submit" class="felipix-btn" data-felipix-cart-submit>Gerar QR Code PIX</button>
+					<?php $this->render_payment_method_selector(); ?>
+					<button type="submit" class="felipix-btn" data-felipix-cart-submit>Continuar para pagamento seguro</button>
 					<div class="felipix-status" data-felipix-cart-status></div>
 				</form>
 			</div>
@@ -515,6 +535,35 @@ class FELIPIX_Shortcodes {
 		</div>
 		<?php
 		return ob_get_clean();
+	}
+
+	/**
+	 * Mostra apenas os meios que o administrador habilitou. A mesma lista é
+	 * conferida no AJAX antes de qualquer chamada à API.
+	 *
+	 * @return void
+	 */
+	private function render_payment_method_selector() {
+		$methods = FELIPIX_MercadoPago::enabled_payment_methods();
+		$labels  = array(
+			'pix'         => array( 'PIX', 'Pagamento instantâneo no site com QR Code e copia e cola.' ),
+			'credit_card' => array( 'Cartão', 'Crédito, débito quando disponível e parcelas definidas pelo Mercado Pago.' ),
+			'boleto'      => array( 'Boleto bancário', 'O boleto será emitido pelo Mercado Pago no ambiente seguro.' ),
+		);
+		if ( empty( $methods ) ) {
+			echo '<p class="felipix-status felipix-status--error">Nenhuma forma de pagamento está disponível. Avise o responsável pela loja.</p>';
+			return;
+		}
+		?>
+		<fieldset class="felipix-payment-methods"><legend>Como deseja pagar?</legend>
+			<?php foreach ( $methods as $index => $method ) : ?>
+				<label class="felipix-payment-method">
+					<input type="radio" name="payment_method" value="<?php echo esc_attr( $method ); ?>" <?php checked( 0, $index ); ?> />
+					<span><strong><?php echo esc_html( $labels[ $method ][0] ); ?></strong><small><?php echo esc_html( $labels[ $method ][1] ); ?></small></span>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
+		<?php
 	}
 
 	/**
@@ -1460,7 +1509,7 @@ class FELIPIX_Shortcodes {
 	}
 
 	/**
-	 * AJAX: cria o pedido local e o pagamento PIX no Mercado Pago.
+	 * AJAX: cria o pedido local e o pagamento autorizado no Mercado Pago.
 	 *
 	 * @return void
 	 */
@@ -1470,11 +1519,15 @@ class FELIPIX_Shortcodes {
 		$name  = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$doc   = isset( $_POST['doc'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['doc'] ) ) ) : '';
+		$payment_method = isset( $_POST['payment_method'] ) ? sanitize_key( wp_unslash( $_POST['payment_method'] ) ) : 'pix';
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Password must remain intact and is only passed to wp_create_user.
 		$account_password = isset( $_POST['account_password'] ) ? (string) wp_unslash( $_POST['account_password'] ) : '';
 
 		if ( '' === $name || ! is_email( $email ) || 11 !== strlen( $doc ) ) {
 			wp_send_json_error( array( 'message' => 'Preencha nome, e-mail válido e CPF (11 números).' ) );
+		}
+		if ( ! in_array( $payment_method, FELIPIX_MercadoPago::enabled_payment_methods(), true ) ) {
+			wp_send_json_error( array( 'message' => 'A forma de pagamento selecionada não está disponível.' ) );
 		}
 
 		$result = $this->resolve_items( $this->read_items_from_request() );
@@ -1536,6 +1589,46 @@ class FELIPIX_Shortcodes {
 		$name_parts = preg_split( '/\s+/', trim( $name ) );
 		$first_name = $name_parts[0];
 		$last_name  = count( $name_parts ) > 1 ? implode( ' ', array_slice( $name_parts, 1 ) ) : $first_name;
+
+		if ( 'pix' !== $payment_method ) {
+			$preference = FELIPIX_MercadoPago::create_checkout_preference(
+				array(
+					'payment_method'  => $payment_method,
+					'items'           => $result['items'],
+					'external_ref'    => $order['order_key'],
+					'notification_url' => FELIPIX_Orders::webhook_url(),
+					'payer'           => array( 'email' => $email ),
+					'back_urls'       => array(
+						'success' => home_url( '/' ),
+						'pending' => home_url( '/' ),
+						'failure' => home_url( '/' ),
+					),
+				)
+			);
+			if ( is_wp_error( $preference ) ) {
+				wp_send_json_error( array( 'message' => $preference->get_error_message() ) );
+			}
+			$checkout_url = FELIPIX_MercadoPago::is_test_mode()
+				? ( isset( $preference['sandbox_init_point'] ) ? esc_url_raw( $preference['sandbox_init_point'] ) : '' )
+				: ( isset( $preference['init_point'] ) ? esc_url_raw( $preference['init_point'] ) : '' );
+			if ( '' === $checkout_url ) {
+				wp_send_json_error( array( 'message' => 'O Mercado Pago não retornou um link de pagamento válido para esta modalidade.' ) );
+			}
+			FELIPIX_Orders::update_order(
+				$order['id'],
+				array(
+					'mp_payment_id' => isset( $preference['id'] ) ? (string) $preference['id'] : '',
+					'status'        => 'pending',
+				)
+			);
+			wp_send_json_success(
+				array(
+					'checkout_url' => $checkout_url,
+					'amount'       => number_format( $result['total'], 2, ',', '.' ),
+					'payment_method' => $payment_method,
+				)
+			);
+		}
 
 		$payment = FELIPIX_MercadoPago::create_pix(
 			array(

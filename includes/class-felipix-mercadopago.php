@@ -43,6 +43,73 @@ class FELIPIX_MercadoPago {
 	}
 
 	/**
+	 * Retorna os meios habilitados pelo administrador.
+	 *
+	 * @return array
+	 */
+	public static function enabled_payment_methods() {
+		$allowed = array( 'pix', 'credit_card', 'boleto' );
+		$methods = FELIPIX_Settings::get( 'payment_methods', array( 'pix' ) );
+		$methods = is_array( $methods ) ? array_map( 'sanitize_key', $methods ) : array( 'pix' );
+		return array_values( array_intersect( $allowed, $methods ) );
+	}
+
+	/**
+	 * Cria uma preferência do Checkout Pro para cartão ou boleto. O Mercado Pago
+	 * aplica as parcelas, juros e meios realmente disponíveis para a conta.
+	 *
+	 * @param array $args Dados do pedido local.
+	 * @return array|WP_Error
+	 */
+	public static function create_checkout_preference( $args ) {
+		$method = isset( $args['payment_method'] ) ? sanitize_key( $args['payment_method'] ) : '';
+		if ( ! in_array( $method, array( 'credit_card', 'boleto' ), true ) || ! in_array( $method, self::enabled_payment_methods(), true ) ) {
+			return new WP_Error( 'felipix_payment_method_disabled', 'Esta forma de pagamento não está habilitada pela loja.' );
+		}
+
+		$items = array();
+		foreach ( isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array() as $item ) {
+			$items[] = array(
+				'id'          => isset( $item['id'] ) ? (string) $item['id'] : '',
+				'title'       => isset( $item['title'] ) ? sanitize_text_field( $item['title'] ) : 'Produto',
+				'quantity'    => max( 1, absint( isset( $item['qty'] ) ? $item['qty'] : 1 ) ),
+				'unit_price'  => (float) ( isset( $item['price'] ) ? $item['price'] : 0 ),
+				'currency_id' => 'BRL',
+			);
+		}
+		if ( empty( $items ) ) {
+			return new WP_Error( 'felipix_empty_items', 'Não foi possível criar o pagamento sem produtos.' );
+		}
+
+		$excluded_types = array();
+		$excluded_methods = array( array( 'id' => 'pix' ) );
+		if ( 'credit_card' === $method ) {
+			$excluded_types[] = array( 'id' => 'ticket' );
+		} else {
+			$excluded_types[] = array( 'id' => 'credit_card' );
+			$excluded_types[] = array( 'id' => 'debit_card' );
+		}
+		$body = array(
+			'items'              => $items,
+			'external_reference' => sanitize_text_field( $args['external_ref'] ),
+			'statement_descriptor' => sanitize_text_field( substr( (string) FELIPIX_Settings::get( 'store_name' ), 0, 22 ) ),
+			'payment_methods'    => array(
+				'installments'           => max( 1, min( 24, absint( FELIPIX_Settings::get( 'max_installments', 12 ) ) ) ),
+				'excluded_payment_types' => $excluded_types,
+				'excluded_payment_methods' => $excluded_methods,
+			),
+			'payer'              => array( 'email' => sanitize_email( $args['payer']['email'] ) ),
+		);
+		if ( ! empty( $args['notification_url'] ) ) {
+			$body['notification_url'] = esc_url_raw( $args['notification_url'] );
+		}
+		if ( ! empty( $args['back_urls'] ) && is_array( $args['back_urls'] ) ) {
+			$body['back_urls'] = $args['back_urls'];
+		}
+		return self::request( 'POST', '/checkout/preferences', $body, array( 'X-Idempotency-Key' => sanitize_text_field( $args['external_ref'] ) . '-' . $method ) );
+	}
+
+	/**
 	 * Executa uma requisição à API.
 	 *
 	 * @param string     $method  Método HTTP.

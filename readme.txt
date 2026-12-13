@@ -5,7 +5,7 @@ Tags: pix, mercadopago, payment, store, checkout
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.15.28
+Stable tag: 1.15.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,18 @@ When a buyer starts a payment or the plugin checks its status, the plugin commun
 The site administrator is responsible for informing customers about this data processing and keeping the site's privacy policy up to date. The Customer Area displays orders linked to the logged-in customer account. Customer account registration must be enabled in WordPress Settings > General > Membership.
 
 == Changelog ==
+
+= 1.15.30 =
+* Added configurable payment methods: PIX, cards, and boleto. PIX remains available directly in the store, while cards and boleto use Mercado Pago's official Checkout Pro flow.
+* Added a server-side payment-method allowlist. A payment method disabled by the administrator cannot be requested from the checkout endpoint.
+* Added configurable maximum card installments. The actual installments, interest, and availability are securely calculated and displayed by Mercado Pago for the buyer's card and the seller account.
+* Redesigned the Felipenor PIX Dark Mode with isolated selectors, improved contrast, modern controls, and no styling changes to unrelated theme content.
+* Added an admin donation notice button linking to the official WordPress.org review page.
+
+= 1.15.29 =
+* Fixed a legacy page-association issue that could cause a third-party page, including BuddyPress Members, to be treated as a Felipenor PIX Checkout page.
+* The plugin now validates its managed-page metadata or its own shortcode before loading templates, redirects, or assets on a configured page.
+* During activation and upgrades, stale page IDs from external pages are safely discarded and replaced with dedicated Felipenor PIX pages.
 
 = 1.15.28 =
 * Added drag-and-drop product ordering and an editable numeric Position field to the Products PIX administration list.

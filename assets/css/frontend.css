@@ -7,6 +7,9 @@
 	margin: 0;
 }
 
+/* Seleção de pagamento: isolada para evitar conflitos com o tema ativo. */
+.felipix-payment-methods{display:grid;gap:10px;margin:22px 0;padding:0;border:0}.felipix-payment-methods legend{margin-bottom:8px;font-weight:800;color:#173b4a}.felipix-payment-method{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #cfe1ea;border-radius:14px;background:#f8fcfe;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}.felipix-payment-method:hover{border-color:#009ee3;box-shadow:0 8px 18px rgb(0 105 150 / .1);transform:translateY(-1px)}.felipix-payment-method input{width:auto!important;margin:4px 0 0!important;accent-color:#009ee3}.felipix-payment-method span{display:grid;gap:3px}.felipix-payment-method small{color:#527080;line-height:1.45}.felipix-payment-method:has(input:checked){border-color:#009ee3;background:#eaf8fd;box-shadow:0 0 0 3px rgb(0 158 227 / .12)}
+
 .felipix-storefront {
 	max-width: 1180px;
 	margin: 32px auto;

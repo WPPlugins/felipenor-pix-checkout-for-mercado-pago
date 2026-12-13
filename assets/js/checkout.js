@@ -667,6 +667,8 @@
 				fields: JSON.stringify(custom.fields),
 				account_password: form.elements.namedItem('account_password') ? form.elements.namedItem('account_password').value : ''
 			};
+			var selectedMethod = form.querySelector('input[name="payment_method"]:checked');
+			payload.payment_method = selectedMethod ? selectedMethod.value : 'pix';
 
 			if (needsShipping) {
 				Object.keys(shipping).forEach(function (key) {
@@ -680,6 +682,11 @@
 						? response.data.message
 						: t('error', 'Erro ao gerar o PIX.');
 					setStatus(status, message, 'error');
+					return;
+				}
+				if (response.data && response.data.checkout_url) {
+					setStatus(status, 'Redirecionando para o pagamento seguro do Mercado Pago...', 'paid');
+					window.location.assign(response.data.checkout_url);
 					return;
 				}
 				itemsBox.innerHTML = '';
